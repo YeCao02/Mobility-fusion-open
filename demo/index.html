@@ -1,461 +1,65 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Frozen-v8 Mobility Fusion · 2,000 users per city</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; height: 100vh; overflow: hidden; display: flex; background: #0b1020; color: #dce7ff; font-family: "Segoe UI", Arial, sans-serif; }
-    #sidebar { width: 330px; flex-shrink: 0; display: flex; flex-direction: column; background: #111c35; border-right: 1px solid #25436f; }
-    #head { padding: 12px; background: #0e1830; border-bottom: 1px solid #25436f; }
-    h1 { margin: 0 0 6px; color: #ff5f78; font-size: 15px; }
-    #stats { color: #9fb3d9; font-size: 11px; line-height: 1.5; }
-    select, input, button { font: inherit; }
-    .field-label { display: block; margin-top: 10px; color: #b9d7ff; font-size: 12px; font-weight: 800; letter-spacing: .2px; }
-    #city { width: 100%; margin-top: 5px; padding: 11px 10px; border-radius: 8px; border: 2px solid #4f8fd8; background: #122849; color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 0 0 2px #4f8fd822; }
-    #search { width: 100%; margin-top: 8px; padding: 8px 9px; border-radius: 6px; border: 1px solid #31517f; background: #0b1020; color: #dce7ff; }
-    .toggle, .btn { border: 1px solid #31517f; border-radius: 6px; color: #dce7ff; background: #172744; padding: 7px 10px; cursor: pointer; }
-    .toggle.active, .btn.active { background: #4f8fd8; color: #fff; box-shadow: inset 0 0 0 1px #dbeafe66; }
-    #uuid-list { overflow: auto; flex: 1; }
-    .uuid { padding: 9px 12px; border-bottom: 1px solid #20375d; cursor: pointer; font-size: 12px; }
-    .uuid:hover { background: #172744; }
-    .uuid.active { background: #e94560; color: #fff; }
-    .uuid .id { font-family: Consolas, monospace; }
-    .badge { display: inline-block; margin: 4px 3px 0 0; padding: 2px 5px; border-radius: 4px; font-size: 10px; background: #243b63; color: #b9d7ff; }
-    .badge.stay { background: #235b91; color: #d7ecff; }
-    .badge.stop { background: #806817; color: #fff4b8; }
-    .badge.cross { background: #e94560; color: #fff; }
-    .badge.hs { background: #f1c40f; color: #111; }
-    #main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .basemap-muted { filter: grayscale(1) contrast(.72) brightness(1.13); }
-    #map { flex: 1; min-height: 0; position: relative; background: #060912; }
-    #panel { height: 280px; flex-shrink: 0; overflow: auto; background: #141d38; border-top: 2px solid #e94560; padding: 10px; }
-    #panel h2 { margin: 0 0 8px; color: #ff5f78; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    th, td { padding: 4px 6px; border: 1px solid #25436f; text-align: left; vertical-align: top; }
-    th { background: #203a66; color: #b9d7ff; position: sticky; top: 0; z-index: 1; }
-    .click-row { cursor: pointer; }
-    .click-row:hover { background: #203a66; }
-    .role-DAY_START { color: #5ee27d; font-weight: 700; }
-    .role-STAY { color: #64a9ff; }
-    .role-STOP { color: #f2d04f; }
-    .role-DAY_END { color: #ff6b4a; font-weight: 700; }
-    .speed-high { color: #ff6b4a; font-weight: 700; }
-    .speed-ok { color: #5ee27d; }
-    #toolbar { position: absolute; top: 10px; right: 12px; z-index: 900; display: flex; gap: 10px; align-items: center; }
-    #toolbar .btn { min-width: 128px; font-weight: 700; box-shadow: 0 3px 10px #0009; padding: 9px 13px; }
-    #anim { position: absolute; top: 10px; left: 52px; z-index: 900; display: flex; gap: 6px; align-items: center; padding: 7px; border: 1px solid #31517f; border-radius: 8px; background: #101b34ee; box-shadow: 0 3px 10px #0009; }
-    #anim button, #anim select { border: 1px solid #31517f; border-radius: 5px; background: #172744; color: #dce7ff; padding: 4px 8px; cursor: pointer; }
-    #clock { min-width: 70px; text-align: center; font-family: Consolas, monospace; color: #fff; }
-    #timeline { height: 54px; flex-shrink: 0; position: relative; background: #121934; border-top: 1px solid #25436f; border-bottom: 1px solid #25436f; }
-    .tl-node { position: absolute; top: 10px; height: 24px; border-radius: 4px; opacity: .9; }
-    .tl-stop { background: #f1c40f; width: 4px; }
-    .tl-stay { background: #5da2e8; }
-    .tl-cursor { position: absolute; top: 4px; bottom: 4px; width: 2px; background: #fff; box-shadow: 0 0 8px #fff; }
-    .tl-tick { position: absolute; bottom: 3px; font-size: 10px; color: #7f8ca8; transform: translateX(-50%); }
-    #legend { display: none; position: absolute; top: 62px; right: 12px; z-index: 910; width: 310px; padding: 14px; border: 1px solid #31517f; border-radius: 8px; background: #101b34ee; font-size: 12px; line-height: 1.5; box-shadow: 0 3px 10px #0009; }
-    #legend.show { display: block; }
-    #legend h3 { margin: 0 0 8px; color: #ff5f78; font-size: 14px; }
-    .legend-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
-    .sw { width: 18px; height: 18px; border: 1px solid #fff8; flex-shrink: 0; }
-    .line { width: 28px; height: 0; border-top: 3px solid #a9d1ff; flex-shrink: 0; }
-    .line.cross { border-top-style: dashed; border-color: #b97cff; }
-    .shape { width: 15px; height: 15px; border: 2px solid #fff; background: #ffffff22; flex-shrink: 0; }
-    .tri { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 15px solid #fff; background: none; }
-    .dia { transform: rotate(45deg); }
-    .node-label { min-width: 24px; height: 24px; line-height: 21px; text-align: center; border-radius: 16px; color: #fff; border: 2px solid #fff; font-weight: 800; font-size: 12px; box-shadow: 0 1px 6px #000c; }
-    .node-stack { display: inline-flex; align-items: stretch; min-height: 24px; border: 2px solid #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 7px #000d; background: #10203a; }
-    .node-seg { min-width: 25px; height: 24px; line-height: 22px; text-align: center; color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 1px 2px #000b; border-right: 1px solid #ffffff55; }
-    .node-seg:last-child { border-right: 0; }
-    .raw-marker { width: 14px; height: 14px; border: 2px solid #fff; background: #ffffff25; }
-    .raw-T { border-radius: 50%; }
-    .raw-C { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #fff; background: none; }
-    .raw-W { border-radius: 1px; }
-    .raw-S { transform: rotate(45deg); }
-    .raw-drop::after { content: "×"; position: absolute; left: -2px; top: -8px; color: #111; font-weight: 900; font-size: 22px; text-shadow: 0 0 3px #fff,0 0 5px #fff; }
-    .raw-suppress { opacity: .65; }
-    .anim-dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fff; background: #e94560; box-shadow: 0 0 16px #fff, 0 0 12px #e94560; }
-    #loading { display: none; position: absolute; inset: 0; z-index: 1200; align-items: center; justify-content: center; background: #061022cc; }
-    #loading.show { display: flex; }
-    #loading div { padding: 16px 22px; border: 1px solid #31517f; border-radius: 8px; background: #101b34; color: #dce7ff; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobility Fusion · 一日轨迹</title>
+<link rel="stylesheet" href="./viewer.css">
+<script src="./viewer.js" defer></script>
 </head>
 <body>
-  <aside id="sidebar">
-    <div id="head">
-      <h1>Frozen-v8 Mobility Demo</h1>
-      <div id="stats">loading...</div>
-      <label class="field-label" for="city">Cohort / 样本归属城市</label>
-      <select id="city" onchange="loadCity(this.value)"></select>
-      <label class="field-label" for="date">Available date / 可用日期</label><select id="date" onchange="loadDate(this.value)"></select>
-      <label class="field-label" for="page">Sample page / 样本分页</label><select id="page" onchange="loadPage()"></select>
-      <div style="font-size:11px;line-height:1.5;color:#b7c8df;margin:8px 0">Frozen-v8 · 每城市固定2,000名样本用户，保留已交付日期内完整可用上下文。方便抽样，不代表人口总体；跨日ID为本次独立伪名。<br>raw标记是H3/时间匹配展示代理，不是原始私有审计判定。坐标与时间仅用于方法演示。节点城市按已有大湾区H3表判定，表外为未知；样本归属不等于实际居住或每个节点的城市。</div>
-      <input id="search" placeholder="Search sample ID..." oninput="renderList(this.value)" />
+<header><div class="shell">
+  <h1><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006f65"/><path d="M7 23L12 11L21 23L27 11" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="12" cy="11" r="3" fill="#fff"/><circle cx="21" cy="23" r="3" fill="#ffe3ac"/></svg>Mobility Fusion <small id="version"></small></h1>
+  <span class="heading">一日轨迹</span><a href="https://github.com/YeCao02/Mobility-fusion-open">项目介绍 ↗</a>
+</div></header>
+<main class="shell">
+  <section class="filters" aria-label="样本选择">
+    <label>城市<select id="city" disabled></select></label><span id="date"></span>
+    <button id="waypoints" disabled>看途经站</button>
+    <div class="sampler"><label>样本<select id="sample" disabled></select></label>
+      <button id="prev" title="上一个样本" aria-label="上一个样本">‹</button><button id="next" title="下一个样本" aria-label="下一个样本">›</button>
+      <button id="random">随机</button><button id="featured">精选</button>
     </div>
-    <div id="uuid-list"></div>
-  </aside>
-  <main id="main">
-    <div id="map">
-      <div id="loading"><div id="loadingText">Loading...</div></div>
-      <div id="anim">
-        <button onclick="togglePlay()" id="play">Play</button>
-        <button onclick="resetAnim()">Reset</button>
-        <select id="speed"><option value="600">slow</option><option value="250" selected>normal</option><option value="80">fast</option></select>
-        <span id="clock">--:--:--</span>
-      </div>
-      <div id="toolbar">
-        <button id="rawToggle" class="btn active" onclick="toggleRaw()">Raw points</button>
-        <button id="dropToggle" class="btn active" onclick="toggleDrop()">Unmatched/Flagged</button>
-        <button class="btn" onclick="toggleLegend()">Legend</button>
-      </div>
-      <div id="legend" class="show">
-        <h3>Legend / 图例</h3>
-        <div class="legend-row"><span class="sw" style="background:#2ecc7140;border-color:#2ecc71"></span>DAY_START / 起点</div>
-        <div class="legend-row"><span class="sw" style="background:#3498db30;border-color:#3498db"></span>STAY / 稳定停留</div>
-        <div class="legend-row"><span class="sw" style="background:#f1c40f30;border-color:#f1c40f"></span>STOP / 短时可信点</div>
-        <div class="legend-row"><span class="sw" style="background:#e74c3c40;border-color:#e74c3c"></span>DAY_END / 终点</div>
-        <div class="legend-row"><span class="line"></span>OD segment / OD 连线</div>
-        <div class="legend-row"><span class="line cross"></span>cross-city / 跨城</div>
-        <div style="margin-top:8px;color:#b9d7ff;font-weight:700">Raw points / 原始数据点类型</div>
-        <div class="legend-row"><span class="shape raw-T"></span>Timing</div>
-        <div class="legend-row"><span class="tri"></span>WiFiConnect</div>
-        <div class="legend-row"><span class="shape raw-W"></span>WiFiStable</div>
-        <div class="legend-row"><span class="shape raw-S dia"></span>SceneReco</div>
-        <div class="legend-row"><span class="shape raw-drop"></span>unmatched display proxy / input quality flag · 未匹配展示代理 / 输入标记</div>
-      </div>
+  </section>
+  <div id="noWaypoints" hidden>本市样本中未发现交通途经点。<button id="seeShanghai">查看上海途经站示例 →</button></div>
+  <div id="loading" role="status">正在读取城市样本…</div>
+  <div id="dashboard" hidden>
+    <div class="focus">
+      <section class="map card" aria-label="轨迹示意图">
+        <div id="canvas" tabindex="0" aria-label="轨迹图，可拖动平移，使用加减号缩放">
+          <div id="tiles"></div><svg id="plot" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="maptop">
+          <div class="compass"><b>↑ N</b><span id="scale"></span></div>
+          <button id="tileToggle" aria-pressed="false" title="由 OpenStreetMap 加载地图瓦片">加载底图</button>
+        </div>
+        <div class="zoombar"><button id="plus" aria-label="放大">+</button><button id="minus" aria-label="缩小">−</button><button id="fit" aria-label="显示全部" title="显示全部">⛶</button></div>
+        <div id="tileStatus" role="status"></div>
+        <div class="key"><span><i></i>活动节点</span><span><i></i>交通途经点</span><span><i></i>当前选择</span><span><i></i>路段示意</span></div>
+        <a id="credit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+      </section>
+      <section class="card rail">
+        <div class="tabs"><button id="nodes" aria-pressed="true"></button><button id="od" aria-pressed="false"></button></div>
+        <div id="items"></div>
+        <div id="details" aria-live="polite"></div>
+      </section>
     </div>
-    <div id="timeline"></div>
-    <div id="panel"><h2>Select a sample</h2></div>
-  </main>
-  <script>
-    const map = L.map("map", {preferCanvas: true}).setView([23.15, 113.35], 9);
-    // Keep the visual treatment in its own tile pane: trajectory colors are unchanged.
-    map.createPane("mutedBase");
-    map.getPane("mutedBase").classList.add("basemap-muted");
-    map.getPane("mutedBase").style.zIndex = "200";
-    map.getPane("mutedBase").style.pointerEvents = "none";
-    const tileOptions = {attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxNativeZoom: 19, maxZoom: 20};
-    const mutedTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {...tileOptions, pane:"mutedBase"}).addTo(map);
-    const colorTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", tileOptions);
-    L.control.layers({"浅灰底图 · Gray": mutedTiles, "彩色底图 · Color": colorTiles}, null, {position:"bottomright", collapsed:false}).addTo(map);
-    let manifest = null;
-    let DATA = {stats:{}, uuid_summary:[], uuid_data:{}, hex:{}};
-    let currentCity = "";
-    let currentUUID = "";
-    let showRaw = true;
-    let showDrop = true;
-    let playing = false;
-    let animTimer = null;
-    let animIndex = 0;
-    let animMarker = null;
-    const layers = {
-      hex: L.layerGroup().addTo(map),
-      od: L.layerGroup().addTo(map),
-      nodes: L.layerGroup().addTo(map),
-      raw: L.layerGroup().addTo(map)
-    };
-    const ROLE_COLOR = {DAY_START:"#2ecc71", STAY:"#3498db", STOP:"#f1c40f", DAY_END:"#e74c3c"};
-    const SOURCE_NAME = {T:"Timing", C:"WiFiConnect", W:"WiFiStable", S:"SceneReco"};
-
-    function showLoading(text, active=true) {
-      document.getElementById("loadingText").textContent = text || "Loading...";
-      document.getElementById("loading").classList.toggle("show", !!active);
-    }
-    async function getJSON(url) {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error(`${url}: ${resp.status}`);
-      if (url.endsWith(".gz")) {
-        if (!window.DecompressionStream) throw new Error("Gzip replay needs a current Chrome, Edge, Firefox or Safari browser.");
-        const stream = resp.body.pipeThrough(new DecompressionStream("gzip"));
-        return JSON.parse(await new Response(stream).text());
-      }
-      return await resp.json();
-    }
-    function mergeProcessedRaw(processed, raw) {
-      const out = JSON.parse(JSON.stringify(processed));
-      for (const [caseId, rawCase] of Object.entries((raw && raw.uuid_data) || {})) {
-        if (!out.uuid_data[caseId]) continue;
-        out.uuid_data[caseId].events = rawCase.events || [];
-        const oldSummary = out.uuid_data[caseId].event_summary || {};
-        out.uuid_data[caseId].event_summary = {...rawCase.event_summary, ...oldSummary, raw_total: rawCase.event_summary?.total || 0};
-      }
-      return out;
-    }
-    function concatPayloads(payloads) {
-      const merged = {generated_at:"", chain_mode:"FULL_OD", h3_res:10, stats:{uuid_count:0,node_count:0,od_count:0,event_count:0,stay_count:0,stop_count:0}, uuid_summary:[], uuid_data:{}, hex:{}, h3_city:{}, city_boundary:{type:"FeatureCollection",features:[]}};
-      for (const p of payloads) {
-        Object.assign(merged.hex, p.hex || {});
-        Object.assign(merged.h3_city, p.h3_city || {});
-        merged.uuid_summary.push(...(p.uuid_summary || []));
-        Object.assign(merged.uuid_data, p.uuid_data || {});
-        for (const [k,v] of Object.entries(p.stats || {})) merged.stats[k] = (merged.stats[k] || 0) + (Number(v) || 0);
-      }
-      merged.stats.uuid_count = merged.uuid_summary.length;
-      merged.uuid_summary.sort((a,b) => (b.score||0)-(a.score||0) || String(a.uuid).localeCompare(String(b.uuid)));
-      return merged;
-    }
-    async function init() {
-      showLoading("Loading manifest...");
-      manifest = await getJSON("data/manifest_v8.json");
-      const citySelect = document.getElementById("city");
-      for (const [abbr, meta] of Object.entries(manifest.cities || {})) {
-        const opt = document.createElement("option");
-        opt.value = abbr;
-        opt.textContent = `${abbr.toUpperCase()} - ${meta.name}`;
-        citySelect.appendChild(opt);
-      }
-      currentCity = citySelect.value || Object.keys(manifest.cities)[0];
-      await loadCity(currentCity);
-    }
-    let currentDate = "";
-    let loadToken = 0;
-    async function loadCity(city) {
-      currentCity = city;
-      const dateSelect = document.getElementById("date");
-      const dates = [...new Set((manifest.cities[city].files || []).map(f => f.date))].sort();
-      dateSelect.replaceChildren(...dates.map(date => { const o=document.createElement("option"); o.value=date; o.textContent=date; return o; }));
-      await loadDate(dates[0]);
-    }
-    async function loadDate(date) {
-      currentDate = date;
-      const files = (manifest.cities[currentCity].files || []).filter(f => f.date === date).sort((a,b)=>a.page-b.page);
-      const pageSelect = document.getElementById("page");
-      pageSelect.replaceChildren(...files.map(f=>{const o=document.createElement("option");o.value=f.page;o.textContent=`Page ${f.page} · ${f.uuid_count} sample-day slots`;return o;}));
-      await loadPage();
-    }
-    async function loadPage() {
-      const token = ++loadToken;
-      stopPlay();clearMap();
-      const page=Number(document.getElementById("page").value);
-      const city=currentCity,date=currentDate;
-      const f=(manifest.cities[city].files||[]).find(f=>f.date===date&&f.page===page);
-      if(!f)return;
-      showLoading(`Loading ${city.toUpperCase()} · ${date} · page ${page}...`);
-      try {
-        const [processed, raw] = await Promise.all([getJSON(f.processed),getJSON(f.raw)]);
-        if(token!==loadToken)return;
-        DATA=mergeProcessedRaw(processed,raw);
-        document.getElementById("search").value="";
-        document.getElementById("stats").textContent=`${city.toUpperCase()} · ${manifest.cities[city].unique_users.toLocaleString()} unique users · ${date} · page ${page} · ${DATA.stats.uuid_count} sample-day slots`;
-        showLoading("",false);renderList();
-        if(DATA.uuid_summary.length)selectUUID(DATA.uuid_summary[0].uuid);
-      } catch(err) { if(token===loadToken)showLoading(`Failed: ${err.message}`,true); console.error(err); }
-    }
-    function renderList(query="") {
-      const q = String(query || "").toLowerCase();
-      const list = document.getElementById("uuid-list");
-      list.innerHTML = "";
-      for (const item of DATA.uuid_summary.filter(x => !q || String(x.uuid).toLowerCase().includes(q)).slice(0, 5000)) {
-        const div = document.createElement("div");
-        div.className = `uuid ${item.uuid === currentUUID ? "active" : ""}`;
-        div.onclick = () => selectUUID(item.uuid);
-        div.innerHTML = `<div class="id">${item.short || item.uuid}</div>
-          <span class="badge">${item.nodes || 0}N ${item.od || 0}OD</span>
-          <span class="badge stay">${item.st || 0} stay</span>
-          <span class="badge stop">${item.sp || 0} stop</span>
-          ${(item.cross||0) ? `<span class="badge cross">${item.cross} cross</span>` : ""}${item.cross_unknown ? `<span class="badge">${item.cross_unknown} city unknown</span>` : ""}
-          ${(item.hs||0) ? `<span class="badge hs">${item.hs} hs</span>` : ""}`;
-        list.appendChild(div);
-      }
-    }
-    function clearMap() {
-      stopPlay();
-      Object.values(layers).forEach(l => l.clearLayers());
-      if (animMarker) { map.removeLayer(animMarker); animMarker = null; }
-    }
-    function selectUUID(uuid) {
-      currentUUID = uuid;
-      renderList(document.getElementById("search").value);
-      clearMap();
-      const d = DATA.uuid_data[uuid];
-      if (!d) return;
-      const nodeGroups = groupNodesByH3(d.nodes || []);
-      for (const group of nodeGroups) {
-        const n = dominantNode(group);
-        const poly = DATA.hex[n.h3];
-        if (!poly) continue;
-        L.polygon(poly.map(x => [x[1], x[0]]), {
-          color: ROLE_COLOR[n.r] || "#9bc8ff",
-          weight: n.r === "STAY" ? 2 : 1.5,
-          fillColor: ROLE_COLOR[n.r] || "#9bc8ff",
-          fillOpacity: n.r === "STAY" ? .16 : .10
-        }).bindTooltip(groupTip(group)).addTo(layers.hex);
-      }
-      const nodeByOrder = new Map((d.nodes || []).map(n => [n.o, n]));
-      for (const od of d.od || []) {
-        const a = nodeByOrder.get(od.on), b = nodeByOrder.get(od.dn);
-        if (!a || !b) continue;
-        L.polyline([[a.lat,a.lon],[b.lat,b.lon]], {
-          color: od.cross ? "#b97cff" : "#a9d1ff",
-          weight: od.cross ? 2.3 : 2,
-          opacity: .8,
-          dashArray: od.cross ? "8,7" : null
-        }).bindTooltip(odTip(od)).addTo(layers.od);
-      }
-      for (const group of nodeGroups) {
-        const n = dominantNode(group);
-        const markerWidth = group.length > 1 ? group.length * 25 : 24;
-        L.marker([n.lat,n.lon], {
-          icon: L.divIcon({className:"", html:nodeStackHTML(group), iconSize:[markerWidth,24], iconAnchor:[markerWidth/2,12]})
-        }).bindTooltip(groupTip(group)).addTo(layers.nodes);
-      }
-      renderRaw(d);
-      renderTimeline(d);
-      renderPanel(uuid, d);
-      const all = (d.nodes || []).length ? d.nodes.map(n=>[n.lat,n.lon]) : (d.events || []).map(e=>[e[1],e[0]]);
-      if (all.length) map.fitBounds(all, {padding:[70,70], maxZoom: 15});
-    }
-    function groupNodesByH3(nodes) {
-      const groups = new Map();
-      for (const n of nodes) {
-        const key = n.h3 || `${n.lat},${n.lon}`;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(n);
-      }
-      return [...groups.values()].map(g => g.sort((a,b) => Number(a.o) - Number(b.o)));
-    }
-    function dominantNode(group) {
-      const rank = {DAY_START: 4, DAY_END: 3, STAY: 2, STOP: 1};
-      return [...group].sort((a,b) => (rank[b.r] || 0) - (rank[a.r] || 0) || Number(a.o) - Number(b.o))[0];
-    }
-    function nodeStackHTML(group) {
-      if (group.length === 1) {
-        const n = group[0];
-        return `<div class="node-label" style="background:${ROLE_COLOR[n.r]||"#3498db"}">${n.o}</div>`;
-      }
-      return `<div class="node-stack">${group.map(n => `<span class="node-seg" style="background:${ROLE_COLOR[n.r]||"#3498db"}">${n.o}</span>`).join("")}</div>`;
-    }
-    function groupTip(group) {
-      return group.map(nodeTip).join("<hr style='border:0;border-top:1px solid #999;margin:5px 0'>");
-    }
-    function nodeTip(n) {
-      return `<b>#${n.o} ${n.r}</b><br>${n.t0}-${n.t1}<br>${n.dur}s, ${n.ec} events<br>${n.city || "未知"}<br>${n.h3}<br>${n.pn || ""}`;
-    }
-    function odTip(o) {
-      return `<b>OD ${o.on}->${o.dn}</b><br>${o.dt}-${o.at}<br>${o.tt ?? "-"}s, ${o.dm ?? "-"}m<br>${o.spd ?? "-"} km/h<br>Administrative crossing: ${o.cross === null ? "UNKNOWN / 待判" : o.cross ? "YES" : "NO"}`;
-    }
-    function renderRaw(d) {
-      layers.raw.clearLayers();
-      if (!showRaw) return;
-      for (const e of d.events || []) {
-        const [lon, lat, src, status, order, t0, t1] = e;
-        if ((status === "D" || status === "S") && !showDrop) continue;
-        const cls = `raw-marker raw-${src} ${(status === "D" || status === "S") ? "raw-drop raw-suppress" : ""}`;
-        L.marker([lat, lon], {
-          icon: L.divIcon({className:"", html:`<div class="${cls}"></div>`, iconSize:[18,18], iconAnchor:[9,9]})
-        }).bindTooltip(`#${order} ${SOURCE_NAME[src] || src} ${status}<br>${t0}-${t1}`).addTo(layers.raw);
-      }
-    }
-    function renderTimeline(d) {
-      const tl = document.getElementById("timeline");
-      tl.innerHTML = "";
-      const base = 24 * 3600;
-      for (let h=0; h<=24; h+=2) {
-        const x = h / 24 * 100;
-        const t = document.createElement("div");
-        t.className = "tl-tick";
-        t.style.left = `${x}%`;
-        t.textContent = `${String(h).padStart(2,"0")}:00`;
-        tl.appendChild(t);
-      }
-      for (const n of d.nodes || []) {
-        const s = secondsOfDay(n.t0), e = Math.max(secondsOfDay(n.t1), s + 60);
-        const div = document.createElement("div");
-        div.className = `tl-node ${n.r === "STOP" ? "tl-stop" : "tl-stay"}`;
-        div.style.left = `${Math.max(0, Math.min(100, s / base * 100))}%`;
-        div.style.width = `${n.r === "STOP" ? 4 : Math.max(.4, Math.min(100, (e-s)/base*100))}%`;
-        div.title = `#${n.o} ${n.r} ${n.t0}-${n.t1}`;
-        tl.appendChild(div);
-      }
-    }
-    function secondsOfDay(t) {
-      const m = String(t || "00:00:00").match(/(\d\d):(\d\d):(\d\d)$/);
-      return m ? (+m[1]*3600 + +m[2]*60 + +m[3]) : 0;
-    }
-    function focusNode(order) {
-      const d = DATA.uuid_data[currentUUID];
-      const n = (d?.nodes || []).find(x => Number(x.o) === Number(order));
-      if (!n || n.lat == null || n.lon == null) return;
-      map.setView([n.lat, n.lon], 16);
-      L.popup({autoPan:true})
-        .setLatLng([n.lat, n.lon])
-        .setContent(nodeTip(n))
-        .openOn(map);
-    }
-    function focusOD(order) {
-      const d = DATA.uuid_data[currentUUID];
-      const od = (d?.od || []).find(x => Number(x.so) === Number(order));
-      if (!od) return;
-      const byOrder = new Map((d.nodes || []).map(n => [Number(n.o), n]));
-      const a = byOrder.get(Number(od.on)), b = byOrder.get(Number(od.dn));
-      if (!a || !b) return;
-      map.fitBounds([[a.lat, a.lon], [b.lat, b.lon]], {padding:[90,90], maxZoom:16});
-      L.popup({autoPan:true})
-        .setLatLng([(a.lat + b.lat) / 2, (a.lon + b.lon) / 2])
-        .setContent(odTip(od))
-        .openOn(map);
-    }
-    function renderPanel(uuid, d) {
-      const nodes = (d.nodes || []).map(n => `<tr class="click-row" onclick="focusNode(${n.o})"><td>${n.o}</td><td class="role-${n.r}">${n.r}</td><td>${n.h3}</td><td>${n.city||"未知"}</td><td>${n.t0}</td><td>${n.t1}</td><td>${n.dur}</td><td>${n.ec}</td><td>${n.pn||"-"}</td></tr>`).join("");
-      const od = (d.od || []).map(o => `<tr class="click-row" onclick="focusOD(${o.so})"><td>${o.so}</td><td>${o.on}->${o.dn}</td><td>${o.dt}</td><td>${o.at}</td><td>${o.tt??"-"}</td><td>${o.dm??"-"}</td><td class="${(o.spd||0)>170?"speed-high":"speed-ok"}">${o.spd??"-"}</td><td>${o.cross === null ? "UNKNOWN / 待判" : o.cross ? "YES" : "NO"}</td></tr>`).join("");
-      const es = d.event_summary || {};
-      document.getElementById("panel").innerHTML = `<h2>${uuid.slice(0,18)}... | ${d.nodes?.length||0} nodes, ${d.od?.length||0} OD</h2>
-        <div style="margin-bottom:8px;color:#9fb3d9">Raw events ${es.raw_total ?? es.total ?? 0}; H3/time match proxy: matched ${es.kept ?? 0}, unmatched ${es.anchor_suppressed ?? 0}, explicit flag ${es.dropped ?? 0} | STAY ${es.stays ?? 0}, STOP ${es.stops ?? 0}</div>
-        <table><thead><tr><th>#</th><th>Role</th><th>H3</th><th>City</th><th>Start</th><th>End</th><th>Dur(s)</th><th>Events</th><th>SceneReco</th></tr></thead><tbody>${nodes}</tbody></table>
-        <h2 style="margin-top:12px">OD Segments</h2>
-        <table><thead><tr><th>#</th><th>O-D</th><th>Depart</th><th>Arrive</th><th>Time(s)</th><th>Dist(m)</th><th>Speed</th><th>Cross</th></tr></thead><tbody>${od}</tbody></table>`;
-    }
-    function toggleRaw() {
-      showRaw = !showRaw;
-      document.getElementById("rawToggle").classList.toggle("active", showRaw);
-      if (currentUUID) renderRaw(DATA.uuid_data[currentUUID]);
-    }
-    function toggleDrop() {
-      showDrop = !showDrop;
-      document.getElementById("dropToggle").classList.toggle("active", showDrop);
-      if (currentUUID) renderRaw(DATA.uuid_data[currentUUID]);
-    }
-    function toggleLegend() { document.getElementById("legend").classList.toggle("show"); }
-    function togglePlay() {
-      playing ? stopPlay() : startPlay();
-    }
-    function startPlay() {
-      const d = DATA.uuid_data[currentUUID];
-      if (!d || !(d.nodes || []).length) return;
-      playing = true;
-      document.getElementById("play").textContent = "Pause";
-      animTimer = setInterval(stepAnim, Number(document.getElementById("speed").value));
-    }
-    function stopPlay() {
-      playing = false;
-      document.getElementById("play").textContent = "Play";
-      if (animTimer) clearInterval(animTimer);
-      animTimer = null;
-    }
-    function resetAnim() {
-      stopPlay();
-      animIndex = 0;
-      stepAnim(true);
-    }
-    function stepAnim(force=false) {
-      const d = DATA.uuid_data[currentUUID];
-      const nodes = d?.nodes || [];
-      if (!nodes.length) return;
-      if (!force) animIndex = (animIndex + 1) % nodes.length;
-      const n = nodes[animIndex];
-      if (!animMarker) {
-        animMarker = L.marker([n.lat,n.lon], {icon:L.divIcon({className:"", html:'<div class="anim-dot"></div>', iconSize:[20,20], iconAnchor:[10,10]})}).addTo(map);
-      }
-      animMarker.setLatLng([n.lat,n.lon]);
-      document.getElementById("clock").textContent = n.t0 || "--:--:--";
-    }
-    init().catch(err => {
-      console.error(err);
-      showLoading(`Failed: ${err.message}`, true);
-    });
-  </script>
+    <section class="card timeline">
+      <div class="runbar"><h2>全天时间轴</h2><span id="clock"></span>
+        <div class="control"><button id="back" aria-label="上一步" title="上一步">⏮</button><button id="play">▶ 播放</button><button id="forward" aria-label="下一步" title="下一步">⏭</button></div>
+      </div>
+      <div id="track" role="group" aria-label="24 小时状态，点击切换时段"></div>
+      <div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <div id="durations"></div>
+    </section>
+    <section class="card metrics">
+      <div><h2>节点角色</h2><div id="roles"></div></div>
+      <div><h2>场景线索</h2><div id="places"></div></div>
+      <div><h2>OD 用途 <small>逐级包含</small></h2><div id="counts"></div></div>
+      <div><h2>节点主来源</h2><div id="sources"></div></div>
+    </section>
+    <footer>日期按北京时间。位置显示为网格中心，时间按 15 分钟分档，同档事件保留顺序。场所名来自关联观测，连线示意节点关系。实线表示可用于空间 OD 的路段，虚线表示其余连接。数字角标表示同一位置的节点数，再次点击可切换。<br>交通途经点表示行程中经过的站点，与独立短停分列。全天状态按时间统计，节点按角色统计。空间 OD 包含严格 OD，严格 OD 包含可计时 OD。点击节点、路段或时间轴可联动查看。</footer>
+  </div>
+</main>
 </body>
 </html>

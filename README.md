@@ -1,39 +1,32 @@
-# 多源手机 SDK 定位融合与日内 OD 清洗–聚合框架
+# Mobility Fusion · 多源手机定位融合与活动轨迹重建
 
-[English](README_en.md) · [大湾区在线演示](https://yecao02.github.io/Mobility-fusion-open/demo/) · [上海在线演示](https://yecao02.github.io/Mobility-fusion-open/demo/shanghai-validation/)
+[English](README_en.md)
 
-Mobility Fusion 将多源手机定位观测融合为可解释的活动节点与完整日内 OD 链。这里展示算法框架，以及大湾区、上海数据的识别结果，可直接对照原始观测查看处理效果。
+**Mobility Fusion** 将分散的手机 SDK 定位记录重建为有时间顺序的活动轨迹，识别关键场景，区分不同类型的停留点，并为每段行程标明可用于哪些分析。
 
-## 算法框架
+例如，从商场出发，途经两座地铁站，再到公园短停。算法可以在一条活动链上保留四个地点，同时将商场和公园识别为这段行程的起点与终点。
 
-![多源定位证据融合与完整日链](assets/figures/full_od_strategy_framework_public_zh.png)
+**[打开十城交互演示 →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-### 从观测到活动链
+演示覆盖大湾区内地九市和上海，每座城市各随机抽取 500 个设备标识，每台设备展示一天。选择城市和样本，联动查看地图上的活动节点、起终点连接与 24 小时时间轴。
 
-- **四类证据：** SceneReco（场景与地点语义）、WiFiConnect（连接位置）、WiFiStable（稳定驻留）、Timing（移动过程位置）。
-- **解释性融合：** 统一时空表达，按来源优先级、持续支持及上下文裁决冲突，保留可追溯的成员支持。
-- **轨迹一致性：** H3 时空聚合、邻域吸收与边界修复，结合时间顺序和运动合理性识别活动节点。
-- **完整日链：** `DAY_START → STAY / STOP → … → DAY_END`；相邻节点形成 OD，语义、边界与来源审计独立保存。
+**看公共交通途经点**　广州精选样本 `GZ-245` 中，海珠广场站是行程途经点。点击地图上的紫色方形或节点列表第 07 项查看详情，点击「看途经站」可切换到本市其他含途经点的样本。
 
-默认来源优先级为 **SceneReco ＞ WiFiConnect ＞ WiFiStable ＞ Timing**。新版本进一步改进直接冲突裁决、跨日上下文、计算调度与精确存储。
+## V11.1.1 如何重建一天
 
-## 查看识别结果
+![四类定位观测汇成活动链，保留途经点，并分别表达全天状态与出行分析口径](assets/figures/mobility_fusion_v11_zh.svg)
 
-[![交互演示预览](assets/figures/demo_preview.png)](https://yecao02.github.io/Mobility-fusion-open/demo/)
+- **识别地点与场景。** 场景记录提供车站、商场、公园等地点线索。结合 Wi-Fi 连接、稳定驻留和定时定位，算法区分持续停留、短停与途中经过，也能保留同一天对同一地点的多次到访。
+- **还原活动顺序。** 一次出行可以经过多个车站。轨迹保留途经站，出行连接仍可指向前后两个活动地点。有连续多日观测时，算法还会核对午夜两侧的会话，识别延续到次日的停留。
+- **区分时间与流量。** 全天时间轴区分会话支持的位置、推断在场、有移动证据的时段和未知时段。起终点（OD）连接则按证据分为逐级收紧的空间、严格和计时三种口径，分别服务于流向、出行量和耗时分析。
 
-**[打开大湾区演示 →](https://yecao02.github.io/Mobility-fusion-open/demo/)**　**[打开上海演示 →](https://yecao02.github.io/Mobility-fusion-open/demo/shanghai-validation/)**
+## 演示样本
 
-选择城市、日期与样本，查看原始观测、识别节点、OD 连线和时间轴；支持逐步播放与原始观测开关。两页已更新为全量计算成果中的样本，默认浅灰底图，可切换原彩色。
+| 地区 | 展示日期 | 设备日 |
+|---|---|---:|
+| 大湾区内地九市 | 2024-12-24 | 4,500 |
+| 上海 | 2026-05-08 | 500 |
 
-## 新版完整 Pipeline
+共 **25,600 个节点、10,545 条日内连接**。公开版使用随机样本编号、网格中心和 15 分钟时间档，保留部分公共场所名称。大湾区按当日首个节点归入城市，行程可以跨市。
 
-![从多源输入到算法、执行、存储与应用](assets/figures/mobility_fusion_pipeline_v8_zh.svg)
-
-[打开大图](assets/figures/mobility_fusion_pipeline_v8_zh.svg) · [流程说明](docs/pipeline-overview.md)
-
-## 仓库导航
-
-- `demo/`：大湾区交互演示。
-- `demo/shanghai-validation/`：上海交互演示。
-- `assets/figures/`：中英文算法框架、预览与完整流程图。
-- `docs/`：方法与实现说明。
+[Pipeline 说明](docs/pipeline-overview.md) · [抽样、数据口径与核验](docs/demo-v11.md)
