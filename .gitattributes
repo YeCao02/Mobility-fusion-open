@@ -1,10 +1,10 @@
-# Preserve bytes bound by the frozen-v8 demo validation receipts.
-demo/index.html -text
-demo/shanghai-validation/index.html -text
-demo/data/manifest_v8.json -text
-demo/shanghai-validation/data/manifest_v8.json -text
-demo/data/v8/*.gz -text
-demo/data/v8_sh/*.gz -text
+# Keep the public JSON payloads and previous acceptance reports byte-for-byte.
+demo/data/*.json -text
+demo/*.html text eol=lf
+demo/*.css text eol=lf
+demo/*.js text eol=lf
+demo/shanghai-validation/index.html text eol=lf
+assets/figures/*.svg text eol=lf
 docs/demo-refresh-20261028/* -text
 docs/pipeline-20261028/* -text
 docs/pipeline-20261028/evidence/* -text

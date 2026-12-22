@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" font-family="Inter, Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">From location observations to daily activity</title>
+<desc id="desc">One trip shown as nodes, daily states and OD eligibility.</desc>
+<rect x="0" y="0" width="1200" height="620" fill="#E0EBEE" rx="22"/>
+<rect x="2" y="2" width="1196" height="616" fill="#F9FBFC" rx="21"/>
+<text x="36" y="46" font-size="23" fill="#102F44" font-weight="750" text-anchor="start">MOBILITY FUSION</text>
+<text x="277" y="46" font-size="21" fill="#008478" font-weight="650" text-anchor="start">V11.1.1</text>
+<text x="1162" y="46" font-size="21" fill="#4F6A7A" font-weight="500" text-anchor="end">Illustrative journey  ·  Mall to park</text>
+<path d="M34 69H1166" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="36" y="90" width="44" height="34" fill="#102F44" rx="8"/>
+<text x="58" y="114" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">01</text>
+<text x="94" y="116" font-size="25" fill="#102F44" font-weight="700" text-anchor="start">Location signals</text>
+<rect x="481" y="90" width="44" height="34" fill="#102F44" rx="8"/>
+<text x="503" y="114" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">02</text>
+<text x="539" y="116" font-size="25" fill="#102F44" font-weight="700" text-anchor="start">Activities and waypoints</text>
+<text x="36" y="174" font-size="18" fill="#102F44" font-weight="550" text-anchor="start">Place records</text>
+<path d="M216 167H351" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="221" cy="167" r="5" fill="#316DCA"/>
+<circle cx="231" cy="167" r="5" fill="#316DCA"/>
+<circle cx="267" cy="167" r="5" fill="#316DCA"/>
+<circle cx="292" cy="167" r="5" fill="#316DCA"/>
+<circle cx="327" cy="167" r="5" fill="#316DCA"/>
+<circle cx="338" cy="167" r="5" fill="#316DCA"/>
+<path d="M357 167 C402 167 391 234 427 234" stroke="#316DCA" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="36" y="219" font-size="18" fill="#102F44" font-weight="550" text-anchor="start">Wi-Fi connection</text>
+<path d="M216 212H351" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="221" cy="212" r="5" fill="#7251B1"/>
+<circle cx="230" cy="212" r="5" fill="#7251B1"/>
+<circle cx="239" cy="212" r="5" fill="#7251B1"/>
+<circle cx="247" cy="212" r="5" fill="#7251B1"/>
+<circle cx="291" cy="212" r="5" fill="#7251B1"/>
+<circle cx="334" cy="212" r="5" fill="#7251B1"/>
+<path d="M357 212 C402 212 391 234 427 234" stroke="#7251B1" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="36" y="264" font-size="18" fill="#102F44" font-weight="550" text-anchor="start">Stable presence</text>
+<path d="M216 257H351" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="223" cy="257" r="5" fill="#008478"/>
+<circle cx="231" cy="257" r="5" fill="#008478"/>
+<circle cx="242" cy="257" r="5" fill="#008478"/>
+<circle cx="251" cy="257" r="5" fill="#008478"/>
+<circle cx="323" cy="257" r="5" fill="#008478"/>
+<circle cx="333" cy="257" r="5" fill="#008478"/>
+<circle cx="341" cy="257" r="5" fill="#008478"/>
+<path d="M357 257 C402 257 391 234 427 234" stroke="#008478" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="36" y="309" font-size="18" fill="#102F44" font-weight="550" text-anchor="start">Periodic fixes</text>
+<path d="M216 302H351" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="227" cy="302" r="5" fill="#AF5B00"/>
+<circle cx="254" cy="302" r="5" fill="#AF5B00"/>
+<circle cx="276" cy="302" r="5" fill="#AF5B00"/>
+<circle cx="302" cy="302" r="5" fill="#AF5B00"/>
+<circle cx="327" cy="302" r="5" fill="#AF5B00"/>
+<path d="M357 302 C402 302 391 234 427 234" stroke="#AF5B00" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M427 234 H460 M450 225L460 234L450 243" stroke="#102F44" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="409" y="338" font-size="19" fill="#008478" font-weight="650" text-anchor="middle">Fusion</text>
+<path d="M536 234H1093" stroke="#82A2B2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M628 226l9 8-9 8" stroke="#102F44" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M819 226l9 8-9 8" stroke="#102F44" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M1004 226l9 8-9 8" stroke="#102F44" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M536 211V175H1101V211" stroke="#316DCA" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="657" y="153" width="321" height="42" fill="#EAF1FF" rx="19"/>
+<text x="817" y="181" font-size="21" fill="#316DCA" font-weight="650" text-anchor="middle">One origin–destination link</text>
+<circle cx="536" cy="234" r="23" fill="#008478"/>
+<circle cx="536" cy="234" r="7" fill="white"/>
+<text x="536" y="285" font-size="22" fill="#102F44" font-weight="700" text-anchor="middle">Mall</text>
+<text x="536" y="314" font-size="20" fill="#4F6A7A" font-weight="500" text-anchor="middle">Stay</text>
+<rect x="699" y="211" width="46" height="46" fill="#F9E9D2" rx="12"/>
+<path d="M713 241v-17q0-2 2-2h14q2 0 2 2v17z m0 -7h18 m-14 7-4 5 m14-5 4 5" stroke="#AF5B00" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="722" y="285" font-size="22" fill="#102F44" font-weight="700" text-anchor="middle">Station A</text>
+<text x="722" y="314" font-size="20" fill="#4F6A7A" font-weight="500" text-anchor="middle">Waypoint</text>
+<rect x="884" y="211" width="46" height="46" fill="#F9E9D2" rx="12"/>
+<path d="M898 241v-17q0-2 2-2h14q2 0 2 2v17z m0 -7h18 m-14 7-4 5 m14-5 4 5" stroke="#AF5B00" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="907" y="285" font-size="22" fill="#102F44" font-weight="700" text-anchor="middle">Station B</text>
+<text x="907" y="314" font-size="20" fill="#4F6A7A" font-weight="500" text-anchor="middle">Waypoint</text>
+<circle cx="1101" cy="234" r="19" fill="#7251B1"/>
+<circle cx="1101" cy="234" r="7" fill="white"/>
+<text x="1101" y="285" font-size="22" fill="#102F44" font-weight="700" text-anchor="middle">Park</text>
+<text x="1101" y="314" font-size="20" fill="#4F6A7A" font-weight="500" text-anchor="middle">Brief stop</text>
+<path d="M34 365H1166 M763 391 V583" stroke="#C8D9DE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="36" y="389" width="44" height="34" fill="#102F44" rx="8"/>
+<text x="58" y="413" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">03</text>
+<text x="94" y="415" font-size="25" fill="#102F44" font-weight="700" text-anchor="start">24-hour timeline</text>
+<rect x="793" y="389" width="44" height="34" fill="#102F44" rx="8"/>
+<text x="815" y="413" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">04</text>
+<text x="851" y="415" font-size="25" fill="#102F44" font-weight="700" text-anchor="start">OD eligibility</text>
+<rect x="36" y="451" width="130" height="37" fill="#CEDBE0" rx="3"/>
+<rect x="166" y="451" width="75" height="37" fill="#6F95DB" rx="3"/>
+<rect x="241" y="451" width="48" height="37" fill="#D68C2F" rx="3"/>
+<rect x="289" y="451" width="153" height="37" fill="#008478" rx="3"/>
+<rect x="442" y="451" width="19" height="37" fill="#CEDBE0" rx="3"/>
+<rect x="461" y="451" width="64" height="37" fill="#D68C2F" rx="3"/>
+<rect x="525" y="451" width="34" height="37" fill="#008478" rx="3"/>
+<rect x="559" y="451" width="87" height="37" fill="#CEDBE0" rx="3"/>
+<rect x="646" y="451" width="74" height="37" fill="#6F95DB" rx="3"/>
+<path d="M36 491v5" stroke="#4F6A7A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="36" y="518" font-size="18" fill="#4F6A7A" font-weight="500" text-anchor="start">00:00</text>
+<path d="M207 491v5" stroke="#4F6A7A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="207" y="518" font-size="18" fill="#4F6A7A" font-weight="500" text-anchor="middle">06:00</text>
+<path d="M378 491v5" stroke="#4F6A7A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="378" y="518" font-size="18" fill="#4F6A7A" font-weight="500" text-anchor="middle">12:00</text>
+<path d="M549 491v5" stroke="#4F6A7A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="549" y="518" font-size="18" fill="#4F6A7A" font-weight="500" text-anchor="middle">18:00</text>
+<path d="M720 491v5" stroke="#4F6A7A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="720" y="518" font-size="18" fill="#4F6A7A" font-weight="500" text-anchor="end">24:00</text>
+<rect x="36" y="553" width="16" height="16" fill="#008478" rx="4"/>
+<text x="61" y="568" font-size="18" fill="#102F44" font-weight="500" text-anchor="start">Session support</text>
+<rect x="247" y="553" width="16" height="16" fill="#6F95DB" rx="4"/>
+<text x="272" y="568" font-size="18" fill="#102F44" font-weight="500" text-anchor="start">Inferred stay</text>
+<rect x="434" y="553" width="16" height="16" fill="#D68C2F" rx="4"/>
+<text x="459" y="568" font-size="18" fill="#102F44" font-weight="500" text-anchor="start">Movement</text>
+<rect x="623" y="553" width="16" height="16" fill="#CEDBE0" rx="4"/>
+<text x="648" y="568" font-size="18" fill="#102F44" font-weight="500" text-anchor="start">Unknown</text>
+<rect x="794" y="442" width="365" height="41" fill="#DFEBFD" rx="7"/>
+<text x="811" y="470" font-size="20" fill="#102F44" font-weight="680" text-anchor="start">Spatial OD</text>
+<text x="1141" y="470" font-size="19" fill="#102F44" font-weight="500" text-anchor="end">Spatial flows</text>
+<rect x="819" y="492" width="340" height="41" fill="#BAD1F5" rx="7"/>
+<text x="836" y="520" font-size="20" fill="#102F44" font-weight="680" text-anchor="start">Strict OD</text>
+<text x="1141" y="520" font-size="19" fill="#102F44" font-weight="500" text-anchor="end">Trip counts</text>
+<rect x="844" y="542" width="315" height="41" fill="#214F90" rx="7"/>
+<text x="861" y="570" font-size="20" fill="white" font-weight="680" text-anchor="start">Timed OD</text>
+<text x="1141" y="570" font-size="19" fill="white" font-weight="500" text-anchor="end">Travel time</text>
+</svg>

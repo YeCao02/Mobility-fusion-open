@@ -1,39 +1,32 @@
-# Multi-source Mobile SDK Location Fusion and Daily OD Reconstruction
+# Mobility Fusion · Reconstructing daily activity from mobile location data
 
-[简体中文](README.md) · [Greater Bay Area demo](https://yecao02.github.io/Mobility-fusion-open/demo/) · [Shanghai demo](https://yecao02.github.io/Mobility-fusion-open/demo/shanghai-validation/)
+[简体中文](README.md)
 
-Mobility Fusion combines heterogeneous mobile location observations into interpretable activity nodes and ordered daily OD chains. Explore the algorithm and compare its identified results with the original observations in the Greater Bay Area and Shanghai demos.
+**Mobility Fusion** turns scattered mobile SDK observations into an ordered record of daily activity. It identifies key places, distinguishes different kinds of stops and indicates which trips support each type of analysis.
 
-## Algorithm framework
+Consider a journey from a shopping centre through two metro stations to a brief stop at a park. The algorithm can retain all four places in the activity chain while identifying the shopping centre and park as the origin and destination of a single trip.
 
-![Multi-source evidence fusion and daily OD framework](assets/figures/full_od_strategy_framework_public_en.png)
+**[Explore the ten-city demo →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-### From observations to activity chains
+The demo covers the nine mainland cities of the Greater Bay Area and Shanghai, with 500 device IDs drawn at random in each city. Each sample shows one day. Select a city and sample to explore activity nodes, origin–destination links and a 24-hour timeline together.
 
-- **Four evidence streams:** SceneReco (place semantics), WiFiConnect (connection locations), WiFiStable (stable presence) and Timing (locations during movement).
-- **Interpretable fusion:** align time and space, resolve competing evidence using source priority, temporal support and context, and retain supporting members.
-- **Trajectory consistency:** aggregate H3 cells over time, absorb nearby evidence, repair boundaries and check temporal order and movement plausibility.
-- **Daily chains:** `DAY_START → STAY / STOP → … → DAY_END`; adjacent nodes form OD links, with semantics and audit information stored separately.
+**Explore public transit waypoints.** The featured Guangzhou sample `GZ-245` passes through Haizhu Square metro station. Select the purple square on the map or node 07 in the list for details. Use **看途经站** to cycle through samples with transit waypoints in the selected city.
 
-The default source priority is **SceneReco > WiFiConnect > WiFiStable > Timing**. The current pipeline improves direct-conflict arbitration, cross-day context, execution scheduling and exact storage.
+## How V11.1.1 reconstructs a day
 
-## Explore identified results
+![Four observation streams inform an activity chain. Waypoints, daily states and OD eligibility are shown separately.](assets/figures/mobility_fusion_v11_en.svg)
 
-[![Interactive demo preview](assets/figures/demo_preview.png)](https://yecao02.github.io/Mobility-fusion-open/demo/)
+- **Places and activities.** Place records can identify metro stations, shopping centres and parks. Combined with Wi-Fi connections, stable presence and periodic location reports, these clues distinguish sustained stays, brief stops and passing visits. Repeat visits to the same place remain visible.
+- **Journey structure.** A trip may pass several metro stations. The chain retains the stations as waypoints while a single link connects the surrounding activities. With consecutive days of observations, the algorithm also checks sessions on both sides of midnight to identify stays that continue into the next day.
+- **Time and travel flows.** The timeline distinguishes session-supported locations, inferred presence, intervals with movement evidence and unknown time. Origin–destination (OD) links have three successively stricter eligibility criteria for spatial flows, trip counts and travel time.
 
-**[Open Greater Bay Area demo →](https://yecao02.github.io/Mobility-fusion-open/demo/)**　**[Open Shanghai demo →](https://yecao02.github.io/Mobility-fusion-open/demo/shanghai-validation/)**
+## Demo sample
 
-Choose a city, date and sample to inspect observations, identified nodes, OD links and the timeline. Use playback and toggle the original observations. Both demos now use samples from completed full-scale results. The default basemap is light gray, with an original-color option.
+| Region | Date shown | Device-days |
+|---|---|---:|
+| Greater Bay Area, nine mainland cities | 2024-12-24 | 4,500 |
+| Shanghai | 2026-05-08 | 500 |
 
-## Complete current pipeline
+The sample contains **25,600 nodes and 10,545 within-day links**. The public view uses random sample codes, grid centres and 15-minute time bins. Selected public place names are retained. The first node of the day determines the sample city in the Greater Bay Area. Trips may cross city boundaries.
 
-![Inputs, evidence fusion, daily chains, execution and storage](assets/figures/mobility_fusion_pipeline_v8_zh.svg)
-
-[Open the large diagram (Chinese)](assets/figures/mobility_fusion_pipeline_v8_zh.svg) · [Pipeline overview](docs/pipeline-overview.md)
-
-## Repository guide
-
-- `demo/`: Greater Bay Area interactive demo.
-- `demo/shanghai-validation/`: Shanghai interactive demo.
-- `assets/figures/`: bilingual algorithm frameworks, preview and pipeline diagram.
-- `docs/`: methods and implementation notes.
+[Pipeline overview, in Chinese](docs/pipeline-overview.md) · [Sampling and validation, in Chinese](docs/demo-v11.md)
