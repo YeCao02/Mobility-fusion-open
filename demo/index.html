@@ -4,26 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mobility Fusion · 一日轨迹</title>
-<link rel="stylesheet" href="./viewer.css">
-<script src="./viewer.js" defer></script>
+<link rel="stylesheet" href="./viewer.css?v=12">
+<script src="./viewer.js?v=12" defer></script>
 </head>
 <body>
 <header><div class="shell">
   <h1><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006f65"/><path d="M7 23L12 11L21 23L27 11" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="12" cy="11" r="3" fill="#fff"/><circle cx="21" cy="23" r="3" fill="#ffe3ac"/></svg>Mobility Fusion <small id="version"></small></h1>
-  <span class="heading">一日轨迹</span><a href="https://github.com/YeCao02/Mobility-fusion-open">项目介绍 ↗</a>
+  <span class="heading">活动轨迹与途经点</span><a href="https://github.com/YeCao02/Mobility-fusion-open">项目介绍 ↗</a>
 </div></header>
 <main class="shell">
   <section class="filters" aria-label="样本选择">
     <label>城市<select id="city" disabled></select></label><span id="date"></span>
-    <button id="waypoints" disabled>看途经站</button>
-    <div class="sampler"><label>样本<select id="sample" disabled></select></label>
+    <div class="jumps"><button id="waypoints" disabled>看途经站</button><button id="gps" disabled>看 GPS 途经</button></div>
+    <div class="sampler"><label><span id="sampleLabel">示例</span><select id="sample" disabled></select></label>
       <button id="prev" title="上一个样本" aria-label="上一个样本">‹</button><button id="next" title="下一个样本" aria-label="下一个样本">›</button>
       <button id="random">随机</button><button id="featured">精选</button>
     </div>
   </section>
-  <div id="noWaypoints" hidden>本市样本中未发现交通途经点。<button id="seeShanghai">查看上海途经站示例 →</button></div>
   <div id="loading" role="status">正在读取城市样本…</div>
   <div id="dashboard" hidden>
+    <section class="summary" id="summary" aria-label="本市真实抽样统计">
+      <div><strong id="sampleTitle"></strong><small>真实样本汇总</small></div>
+      <div id="aggregates"></div>
+      <a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-v12.md">口径说明 ↗</a>
+    </section>
+    <p id="context"></p>
     <div class="focus">
       <section class="map card" aria-label="轨迹示意图">
         <div id="canvas" tabindex="0" aria-label="轨迹图，可拖动平移，使用加减号缩放">
@@ -35,7 +40,7 @@
         </div>
         <div class="zoombar"><button id="plus" aria-label="放大">+</button><button id="minus" aria-label="缩小">−</button><button id="fit" aria-label="显示全部" title="显示全部">⛶</button></div>
         <div id="tileStatus" role="status"></div>
-        <div class="key"><span><i></i>活动节点</span><span><i></i>交通途经点</span><span><i></i>当前选择</span><span><i></i>路段示意</span></div>
+        <div class="key"><span><i></i>日界与活动</span><span><i></i>交通途经</span><span id="gpsKey"><i></i>GPS 途经</span><span><i></i>当前选择</span><span><i></i>路段示意</span></div>
         <a id="credit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
       </section>
       <section class="card rail">
@@ -52,13 +57,13 @@
       <div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
       <div id="durations"></div>
     </section>
-    <section class="card metrics">
+    <section class="card metrics" aria-label="当前所选轨迹的指标">
       <div><h2>节点角色</h2><div id="roles"></div></div>
       <div><h2>场景线索</h2><div id="places"></div></div>
-      <div><h2>OD 用途 <small>逐级包含</small></h2><div id="counts"></div></div>
+      <div><h2>连接用途 <small>当前轨迹</small></h2><div id="counts"></div></div>
       <div><h2>节点主来源</h2><div id="sources"></div></div>
     </section>
-    <footer>日期按北京时间。位置显示为网格中心，时间按 15 分钟分档，同档事件保留顺序。场所名来自关联观测，连线示意节点关系。实线表示可用于空间 OD 的路段，虚线表示其余连接。数字角标表示同一位置的节点数，再次点击可切换。<br>交通途经点表示行程中经过的站点，与独立短停分列。全天状态按时间统计，节点按角色统计。空间 OD 包含严格 OD，严格 OD 包含可计时 OD。点击节点、路段或时间轴可联动查看。</footer>
+    <footer><span id="explain"></span>日期按北京时间。地图实线表示空间 OD，虚线表示其他连接。选中途经点或对应连接时，蓝色点线示意观测顺序。点击同一位置可切换重叠节点。<br>空间 OD 包含严格 OD，严格 OD 包含常规计时 OD。<span id="pointNote">点间计时单独判断，可能与常规计时重叠。交通与 GPS 途经点记录沿途位置，均不单独计为一次停留。</span></footer>
   </div>
 </main>
 </body>

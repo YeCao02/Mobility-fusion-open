@@ -1,32 +1,30 @@
-# Mobility Fusion · Reconstructing daily activity from mobile location data
+# Mobility Fusion · Reconstructing daily mobility from location observations
 
-[简体中文](README.md)
+[中文](README.md)
 
-**Mobility Fusion** turns scattered mobile SDK observations into an ordered record of daily activity. It identifies key places, distinguishes different kinds of stops and indicates which trips support each type of analysis.
+**Mobility Fusion V12.0** combines scene, Wi-Fi and GPS observations from mobile SDKs to reconstruct daily activity chains. It identifies places and distinguishes sustained stays, short stops and observations along the way.
 
-Consider a journey from a shopping centre through two metro stations to a brief stop at a park. The algorithm can retain all four places in the activity chain while identifying the shopping centre and park as the origin and destination of a single trip.
+For example, a device leaves a mall, passes a metro station, records one GPS fix and stops briefly in a park. The mall and the park form the endpoints of one trip. The station and the GPS fix supply evidence along the way.
 
 **[Explore the ten-city demo →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-The demo covers the nine mainland cities of the Greater Bay Area and Shanghai, with 500 device IDs drawn at random in each city. Each sample shows one day. Select a city and sample to explore activity nodes, origin–destination links and a 24-hour timeline together.
+In the featured Guangzhou example, select the purple square at Liede Station or the blue GPS diamond, then choose **查看完整连接** (show the full connection). The map highlights Guangzhou Library and Tianhe Park as the two endpoints.
 
-**Explore public transit waypoints.** The featured Guangzhou sample `GZ-245` passes through Haizhu Square metro station. Select the purple square on the map or node 07 in the list for details. Use **看途经站** to cycle through samples with transit waypoints in the selected city.
+![V12.0 separates activities and waypoints, then evaluates trips, time intervals and transfers between stays](assets/figures/mobility_fusion_v12_en.svg)
 
-## How V11.1.1 reconstructs a day
+## Reading a day
 
-![Four observation streams inform an activity chain. Waypoints, daily states and OD eligibility are shown separately.](assets/figures/mobility_fusion_v11_en.svg)
+- **Places and activities.** Scene records identify places such as stations, malls and parks. Wi-Fi connections, stable Wi-Fi observations and GPS fixes help distinguish sustained stays, short stops and waypoints. A place can appear in several visits on the same day.
+- **Time and continuity.** The timeline separates session evidence, inferred presence, movement evidence and unknown periods. Consecutive days can provide context for stays and trips spanning midnight.
+- **Flows and durations.** Spatial origin–destination (OD) links describe flows. Strict OD checks for activity at both endpoints. Timed trips also require reliable departure and arrival times. Point intervals are evaluated separately. Transfers between sustained stays can include intervening short stops.
 
-- **Places and activities.** Place records can identify metro stations, shopping centres and parks. Combined with Wi-Fi connections, stable presence and periodic location reports, these clues distinguish sustained stays, brief stops and passing visits. Repeat visits to the same place remain visible.
-- **Journey structure.** A trip may pass several metro stations. The chain retains the stations as waypoints while a single link connects the surrounding activities. With consecutive days of observations, the algorithm also checks sessions on both sides of midnight to identify stays that continue into the next day.
-- **Time and travel flows.** The timeline distinguishes session-supported locations, inferred presence, intervals with movement evidence and unknown time. Origin–destination (OD) links have three successively stricter eligibility criteria for spatial flows, trip counts and travel time.
+## Demo data
 
-## Demo sample
+| Area | Version and date | What the viewer shows |
+|---|---|---|
+| Nine mainland cities of the Greater Bay Area | V12.0 · 2024-12-24 | Aggregate counts for 500 randomly sampled device-days per city. Independent synthetic examples illustrate the map and timeline. |
+| Shanghai | V11.1.1 · 2026-05-08 | 500 previously published historical examples with gridded locations and 15-minute time bins. |
 
-| Region | Date shown | Device-days |
-|---|---|---:|
-| Greater Bay Area, nine mainland cities | 2024-12-24 | 4,500 |
-| Shanghai | 2026-05-08 | 500 |
+The nine-city sample assigns each device-day to the city of its first eligible visit. Days without spatial OD links remain in the sample. The synthetic examples illustrate how to read the data and cannot estimate city travel rates.
 
-The sample contains **25,600 nodes and 10,545 within-day links**. The public view uses random sample codes, grid centres and 15-minute time bins. Selected public place names are retained. The first node of the day determines the sample city in the Greater Bay Area. Trips may cross city boundaries.
-
-[Pipeline overview, in Chinese](docs/pipeline-overview.md) · [Sampling and validation, in Chinese](docs/demo-v11.md)
+[Pipeline overview (Chinese)](docs/pipeline-overview.md) · [Sampling, fields and validation (Chinese)](docs/demo-v12.md)
