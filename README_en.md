@@ -8,7 +8,6 @@ For example, a device leaves a mall, passes a metro station, records one GPS fix
 
 **[Explore the ten-city demo →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-In the featured Guangzhou example, select the purple square at Liede Station or the blue GPS diamond, then choose **查看完整连接** (show the full connection). The map highlights Guangzhou Library and Tianhe Park as the two endpoints.
 
 ![V12.0 separates activities and waypoints, then evaluates trips, time intervals and transfers between stays](assets/figures/mobility_fusion_v12_en.svg)
 
@@ -22,9 +21,9 @@ In the featured Guangzhou example, select the purple square at Liede Station or 
 
 | Area | Version and date | What the viewer shows |
 |---|---|---|
-| Nine mainland cities of the Greater Bay Area | V12.0 · 2024-12-24 | Aggregate counts for 500 randomly sampled device-days per city. Independent synthetic examples illustrate the map and timeline. |
+| Nine mainland cities of the Greater Bay Area | V12.0 · 2024-12-24 | Aggregate counts for 500 randomly sampled device-days per city. Select a measure to compare endpoint types. |
 | Shanghai | V11.1.1 · 2026-05-08 | 500 previously published historical examples with gridded locations and 15-minute time bins. |
 
-The nine-city sample assigns each device-day to the city of its first eligible visit. Days without spatial OD links remain in the sample. The synthetic examples illustrate how to read the data and cannot estimate city travel rates.
+The nine-city sample assigns each device-day to the city of its first eligible visit. Days without spatial OD links remain in the sample. A single GPS observation places a device at one instant. Adjacency alone cannot establish travel or continuous residence.
 
 [Pipeline overview (Chinese)](docs/pipeline-overview.md) · [Sampling, fields and validation (Chinese)](docs/demo-v12.md)

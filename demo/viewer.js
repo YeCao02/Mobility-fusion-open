@@ -1,10 +1,13 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const roles = ['日始','停留','短停','日终','交通途经点','GPS 途经点'];
-const places = ['','地铁','公交','铁路','机场','场景观测'];
+const places = ['','地铁','站名已排除','铁路','机场','场景观测'];
 const sources = ['场景识别','Wi-Fi 连接','Wi-Fi 稳定','定时 GPS'];
-const levels = ['一般连接','空间 OD','严格 OD','常规计时 OD'];
-const states = ['', '会话支持','推断在场','移动证据','未知'];
+const levels = ['未计出行','空间 OD','严格 OD','常规计时 OD'];
+const observedStates = ['', '会话支持','推断在场','移动证据','未知'];
+let states=observedStates;
+const offline=$('local-samples');
+const embedded=offline?JSON.parse(offline.textContent):null;
 const colors = ['', '#00776d','#79cbb1','#e38a3e','#d6e0e2'];
 let cities, city, data, sample, kind, index, minute, timer, request=0;
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
@@ -13,9 +16,11 @@ const time=t=>pad(Math.floor(t/60))+':'+pad(t%60);
 const span=(a,b)=>time(a)+(a===b?'':' – '+time(b));
 const duration=m=>(m>=60?Math.floor(m/60)+'h ':'')+(m%60||m===0?m%60+'m':'');
 const pct=m=>100*m/1440+'%';
-const title=i=>sample.nodes[i][7]||places[sample.nodes[i][5]]||roles[sample.nodes[i][4]];
+function roleName(n){return n[4]===2&&n[10]&&n[8]===1?'单次 GPS · 短停候选':roles[n[4]]}
+const title=i=>sample.nodes[i][7]||places[sample.nodes[i][5]]||roleName(sample.nodes[i]);
 const query=new URLSearchParams(location.search);
 async function load(url){
+  if(embedded)return embedded[url.split('?')[0].replace(/^\.\//,'')];
   const r=await fetch(url);
   if(!r.ok)throw Error('Data unavailable');
   return r.json();
@@ -26,12 +31,44 @@ function error(){
   $('dashboard').hidden=true;
 }
 async function start(){
-  const info=await load('./data/manifest.json?v=12');
+  const info=await load('./data/manifest.json?v=12obs4');
   cities=info.cities;
   $('city').replaceChildren(...cities.map(c=>new Option(c.name,c.id)));
   $('city').disabled=false;
   $('city').onchange=()=>selectCity($('city').value);
   await selectCity(query.get('city'),query.get('sample'));
+}
+function showAggregate(raw){
+  const panel=$('cityPanel');
+  panel.replaceChildren();sample=null;data=[];
+  const note=el('p','九城展示同批设备日的实际统计。逐设备位置和时间轴仅在本地核查页显示。');
+  panel.append(el('h2',city.name+' · 相邻记录能说明什么？'),note);
+  const labels=['停留 → 停留','停留 → 短停','短停 → 停留','短停 → 短停'];
+  const counts=raw.pairs.reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0,0,0,0]);
+  const info=el('div');info.className='steps';
+  const tips=['按发生顺序记录相邻的停留或短停。日始和日终不在其中。','通过空间条件的端点联系。单次 GPS 也可能成为候选短停。','两端位置有交叉支持，仍需单独判断时刻。','起止时刻和路径检查也通过，可用于常规耗时分析。'];
+  const names=['相邻记录','空间 OD','严格 OD','常规计时'];
+  const msg=el('p');
+  const table=el('table');
+  const head=el('tr');for(const title of ['两端类型',...names,'点间计时'])head.append(el('th',title));table.append(head);
+  for(const [j,line] of raw.pairs.concat([counts]).entries()){
+    const tr=el('tr');tr.append(el('th',labels[j]||'合计'));
+    line.slice(0,5).forEach(x=>tr.append(el('td',x.toLocaleString('zh-CN'))));table.append(tr);
+  }
+  for(let i=0;i<4;i++){
+    const btn=el('button');btn.append(el('span',names[i]),el('b',counts[i].toLocaleString('zh-CN')+' 条'),el('small',raw.days[i]+' 个设备日'));
+    btn.onclick=()=>{
+      for(const b of info.children)b.setAttribute('aria-pressed',String(b===btn));
+      for(const r of table.rows)Array.from(r.cells).forEach((c,j)=>c.classList.toggle('chosen',j===i+1));
+      msg.textContent=tips[i];
+    };
+    info.append(btn)
+  }
+  const wrap=el('div');wrap.className='scroller';wrap.append(table);
+  panel.append(info,msg,wrap,el('p','点间计时独立判定，其中 '+counts[5]+' 条也可常规计时。当天有 '+raw.unknown+' 个设备日的分钟时间轴全为未知，仍可有瞬时观测。'));
+  const foot=el('div');foot.className='roleTotals';
+  raw.roles.forEach((v,i)=>foot.append(el('span',roles[i]+' '+v.toLocaleString('zh-CN'))));panel.append(foot);
+  info.children[1].click();
 }
 async function selectCity(id,key){
   const ticket=++request;
@@ -43,13 +80,21 @@ async function selectCity(id,key){
   document.querySelectorAll('.sampler button, #sample').forEach(b=>b.disabled=true);
   city=cities.find(c=>c.id===id)||cities[0];
   $('city').value=city.id;
+  states=observedStates;
+  $('countTitle').textContent='当前样本';
+  $('aggregates').replaceChildren();
   $('date').textContent=city.date;
   $('version').textContent='V'+city.version;
-  $('sampleLabel').textContent=city.synthetic?'合成示例':'历史样本';
-  $('summary').hidden=$('gps').hidden=$('gpsKey').hidden=$('pointNote').hidden=!city.synthetic;
-  $('context').textContent=city.synthetic?'上方两种计时重合 '+city.summary.both+' 条。下方为独立合成示例，与真实样本无逐条对应关系。'+(city.summary.transit===0?'本市抽样未记录交通途经点，示例仍可演示该功能。':'可点击途经点查看完整连接。'):'上海 · V11.1.1 历史样本，随机抽取 500 个设备日。上海 V12 尚未发布。';
-  $('explain').textContent=city.synthetic?'合成轨迹按 5 分钟分档，使用公共地标演示，未复现单台设备的行程。':'上海历史样本按 15 分钟分档，仅展示随机代号、网格中心和部分公共场所名称。';
-  if(city.synthetic){
+  $('sampleLabel').textContent=city.realV12?'实测样本':'历史样本';
+  $('gps').hidden=$('gpsKey').hidden=$('pointNote').hidden=!city.realV12;
+  $('summary').hidden=!city.summary;
+  const replaced=city.realV12&&query.get('city')===city.id&&/-D\d+$/.test(query.get('sample')||'');
+  $('context').textContent=city.realV12?(replaced?'原 D 系列为合成例，已下线。':'')+
+    '日始和日终只标日界。同格编号按时间排列。实线计入空间 OD，虚线只标相邻关系。':
+    '上海 · V11.1.1 历史样本。';
+  $('explain').textContent=city.realV12?(city.precision||'')+' 直线表示端点关系，无法据此确定交通方式。':
+    '上海历史样本按 15 分钟分档，仅展示随机代号、网格中心和部分公共场所名称。';
+  if(city.summary){
     const s=city.summary;
     $('sampleTitle').textContent=city.name+' · '+s.n+' 个设备日';
     $('aggregates').replaceChildren(...[
@@ -60,8 +105,18 @@ async function selectCity(id,key){
     }));
   }
   try{
-    const rows=await load(city.file+(city.synthetic?'?v=12':''));
+    const raw=await load(city.file+'?v=12obs4');
     if(ticket!==request)return;
+    const aggregate=!!city.aggregateOnly;
+    $('cityPanel').hidden=!aggregate;
+    document.querySelectorAll('.focus,.timeline,.metrics,footer,.sampler,.jumps').forEach(n=>n.hidden=aggregate);
+    if(aggregate){
+      $('context').textContent=replaced?'旧 D 系列与真实样本没有对应关系，已撤下。':'';
+      showAggregate(raw);$('dashboard').hidden=false;$('loading').hidden=true;
+      if(!embedded)history.replaceState(null,'','?city='+city.id);
+      return;
+    }
+    const rows=raw;
     data=rows;
     $('waypoints').disabled=!rows.some(d=>d.nodes.some(n=>n[4]===4));
     $('gps').disabled=!rows.some(d=>d.nodes.some(n=>n[4]===5));
@@ -79,9 +134,10 @@ function select(d,role=4){
   sample=d;
   $('sample').value=d.id;
   document.title=city.name+' · '+d.id+' | Mobility Fusion';
-  history.replaceState(null,'','?'+new URLSearchParams({city:city.id,sample:d.id}));
+  if(!embedded)history.replaceState(null,'','?'+new URLSearchParams({city:city.id,sample:d.id}));
   $('nodes').textContent='节点 · '+d.nodes.length;
-  $('od').textContent='连接 · '+d.od.length;
+  $('od').textContent=city.realV12?'相邻记录 '+d.od.length+' · 空间 OD '+d.od.filter(r=>r[4]>0).length:'连接 · '+d.od.length;
+  $('od').title='只显示成果中实际存在的段。';
   metrics();
   timeline();
   kind='nodes';index=d.nodes.findIndex(n=>n[4]===role);
@@ -106,7 +162,30 @@ for(const [id,role] of [['waypoints',4],['gps',5]]){
   };
 }
 function legLabel(row){
-  return levels[row[4]]+(row[5]===1?' · 点间计时':'');
+  if(city.realV12&&row[4]===0){
+    if(row[11]===0)return '未通过基础检查';
+    if(row[9]===0)return '相距 '+Math.round(row[7])+' 米 · 未计出行';
+    return ['近距离','另有限制','另有限制','定位冲突','绕行风险','空档异地','位置有歧义'][row[9]]+' · 未计出行'
+  }
+  return levels[row[4]]+(row[6]===1?' · 点间计时':'');
+}
+function distance(i,j){
+  const [x,y]=sample.nodes[i], [u,v]=sample.nodes[j], rad=Math.PI/180;
+  const h=Math.sin((v-y)*rad/2)**2+Math.cos(y*rad)*Math.cos(v*rad)*Math.sin((u-x)*rad/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+function legEvidence(row){
+  const [i,j,a,b,tier,direct,timing]=row;
+  const net=distance(i,j),minutes=b-a;
+  const values='时差 '+minutes+' 分钟 · 直线 '+net.toFixed(2)+' km · '+
+    (minutes>0&&net>0?'约 '+(net*60/minutes).toFixed(1)+' km/h':net===0?'同网格，速度不详':'时差不足，速度不详');
+  const reason=sample.reasons?.find(r=>r[0]===i&&r[1]===j)?.[2];
+  const note=
+    tier===0?'仅记录两点的先后关系，未计为出行。':
+    tier===1?'可用于流向统计，未获严格 OD 许可。':
+    tier===2?'满足严格 OD，未获常规计时许可。':'满足严格 OD 和常规计时条件。';
+  const detail=city.realV12&&tier>0?[(direct===1?'直连':direct===0?'非直连':''),timing===1?'点间计时可用':timing===0?'点间计时不可用':''].filter(Boolean).join(' · '):'';
+  return [row.length>8?'引擎直距 '+(row[7]/1000).toFixed(2)+' km · 间隔 '+(row[8]/60).toFixed(2)+' 分钟'+(row[8]>0&&timing===1?' · 点间直线均速 '+(row[7]*3.6/row[8]).toFixed(1)+' km/h':''):values,note,reason||(city.realV12&&tier<=0?'未提供具体原因。':''),detail].filter(Boolean);
 }
 function metrics(){
   function table(id,rows){
@@ -115,18 +194,50 @@ function metrics(){
     }));
   }
   const nodes=sample.nodes;
-  table('roles',roles.slice(0,city.synthetic?6:5).map((v,i)=>[v,nodes.filter(n=>n[4]===i).length]));
-  table('places',places.map((v,i)=>[v,nodes.filter(n=>n[5]===i).length]).filter(x=>x[0]&&(x[0]!=='公交'||x[1]))
+  table('roles',roles.slice(0,city.realV12?6:5).map((v,i)=>[v,nodes.filter(n=>n[4]===i).length]));
+  table('places',places.map((v,i)=>[v,nodes.filter(n=>n[5]===i).length]).filter(x=>x[0]&&(x[0]!=='站名已排除'||x[1]))
     .concat([['含场所名',nodes.filter(n=>n[7]).length]]));
-  const counts=levels.slice(1).map((v,i)=>[v,sample.od.filter(s=>s[4]>i).length]);
-  if(city.synthetic){
-    counts.push(['点间计时',sample.od.filter(s=>s[5]===1).length],
-                ['两种计时重合',sample.od.filter(s=>s[4]===3&&s[5]===1).length]);
-  }
+  const rows=sample.od;
+  const counts=levels.slice(1).map((v,i)=>[v,rows.filter(s=>s[4]>i).length]);
+  if(city.realV12)counts.push(['点间计时',rows.filter(s=>s[6]===1).length],
+              ['两种计时重合',rows.filter(s=>s[4]===3&&s[6]===1).length]);
+  if(city.realV12)counts.unshift(['相邻记录',rows.length],['未计出行',rows.filter(r=>!r[4]).length],['其中基础检查未通过',rows.filter(r=>r[11]===0).length]);
   table('counts',counts);
   table('sources',sources.map((v,i)=>[v,nodes.filter(n=>n[6]===i).length]));
 }
 function timeline(){
+  const line=$('readings'),desc=$('readingNote'),fixes=sample.readings||[];
+  line.replaceChildren();line.hidden=desc.hidden=!fixes.length;
+  if(fixes.length){
+    const cells=new Map();
+    for(const [ms,src] of fixes){
+      if(ms<0||ms>=86400000)continue;
+      const tick=Math.floor(ms/60000);
+      if(!cells.has(tick))cells.set(tick,[]);
+      cells.get(tick).push([ms,src]);
+    }
+    for(const [tick,pts] of cells){
+      const btn=el('button'),[ms,src]=pts[0];
+      btn.style.left=pct(ms/60000);btn.className='source'+src;
+      btn.title=time(tick)+' · '+[...new Set(pts.map(v=>sources[v[1]]))].join(' / ')+' · '+pts.length+' 条';
+      btn.setAttribute('aria-label',btn.title);
+      btn.onclick=()=>{
+        pause();
+        let nearest=-1,best=Infinity;
+        sample.nodes.forEach((n,i)=>{if(n[4]===0||n[4]===3)return;
+          const delta=Math.min(Math.abs(n[2]-ms/60000),Math.abs(n[3]-ms/60000));
+          if(delta<best){nearest=i;best=delta}});
+        if(nearest>=0&&best<1){kind='nodes';buildList();focusItem(nearest,true,tick)}
+        else seek(tick);
+        $('clock').textContent=btn.title;
+      };
+      line.append(btn);
+    }
+    const t=sample.od.filter(r=>r[4]>0).length;
+    desc.textContent='当日上报起点 '+fixes.filter(r=>r[0]>=0&&r[0]<86400000).length+' 条，含 GPS '+fixes.filter(r=>r[1]===3&&r[0]>=0&&r[0]<86400000).length+' 条。下方色带表示可覆盖的时段。'+
+      (sample.axis.length===1&&sample.axis[0][2]===4?'有观测，但没有可确认的持续时段。':'')+
+      (sample.od.length&&!t&&sample.od.every(r=>r[9]===0)?'相邻点距离均不超过 500 米，空间 OD 为 0。':'');
+  }
   const totals=[0,0,0,0,0];
   const bar=$('track');bar.replaceChildren();
   sample.axis.forEach(([a,b,s])=>{
@@ -137,8 +248,8 @@ function timeline(){
     btn.title=span(a,b)+' · '+states[s];
     btn.setAttribute('aria-label',btn.title);
     btn.onclick=e=>{
-      const step=city.synthetic?5:15;
-      const t=e.detail?Math.min(b-step,Math.max(a,Math.floor((e.clientX-bar.getBoundingClientRect().left)/bar.clientWidth*1440/step)*step)):a;
+      const step=city.realV12?1:15;
+      const t=e.detail?Math.max(a,Math.min(b-step,Math.floor((e.clientX-bar.getBoundingClientRect().left)/bar.clientWidth*1440/step)*step)):a;
       seek(t);
     };
     bar.append(btn);
@@ -159,7 +270,7 @@ function setMinute(t){
 function seek(t){
   pause();
   for(const tab of ['nodes','od']){
-    const j=sample[tab].findIndex(r=>r[2]<=t&&r[3]>t);
+    const j=sample[tab].findIndex(r=>r[2]<=t&&(r[3]>t||r[2]===t));
     if(j>=0){if(kind!==tab){kind=tab;buildList()}focusItem(j,true,t);return}
   }
   index=-1;
@@ -175,8 +286,8 @@ function buildList(){
   const items=$('items');
   items.replaceChildren(...sample[kind].map((r,i)=>{
     const btn=el('button'), box=el('div');
-    const caption=isNode?title(i):'节点 '+(r[0]+1)+' → '+(r[1]+1);
-    const note=isNode?[roles[r[4]],places[r[5]],sources[r[6]]].filter(s=>s&&s!==caption).slice(0,2).join(' · '):legLabel(r);
+    const caption=isNode?title(i):'节点 '+pad(r[0]+1)+' → '+pad(r[1]+1);
+    const note=isNode?[roleName(r),places[r[5]],sources[r[6]]].filter(s=>s&&s!==caption).slice(0,2).join(' · '):legLabel(r);
     box.append(el('b',caption),el('small',note));
     btn.append(el('em',pad(i+1)),box,el('time',span(r[2],r[3])));
     if(isNode&&r[4]>=4)btn.className=r[4]===4?'waypoint':'gps';
@@ -191,14 +302,33 @@ function focusItem(i,pan=true,t){
   const row=sample[kind][i];
   Array.from($('items').children).forEach((b,j)=>b.setAttribute('aria-current',j===i));
   const info=$('details');
-  info.replaceChildren();
+  info.replaceChildren();info.scrollTop=0;
   if(row){
     const list=$('items'), target=list.children[i];
     const d=target.getBoundingClientRect().top-list.getBoundingClientRect().top;
     if(d<0||d+target.offsetHeight>list.clientHeight)list.scrollTop+=d-list.clientHeight/2+target.offsetHeight/2;
     const [a,b,start,end,k]=row;
     if(kind==='nodes'){
-      info.append(el('b',pad(i+1)+'　'+title(i)),el('div',[span(start,end),roles[k],places[row[5]],sources[row[6]]].filter(s=>s&&s!==title(i)).join(' · ')));
+      info.append(el('b',pad(i+1)+'　'+title(i)),el('div',[span(start,end),roleName(row),places[row[5]],sources[row[6]]].filter(s=>s&&s!==title(i)).join(' · ')));
+      if(city.realV12&&row[4]===2&&row[10])info.append(el('div','短停候选，未证实持续停留。'));
+      if(city.realV12&&row.length>10)info.append(el('div','观测 '+row[8]+' 条 · 来源 '+row[9]+' 类'+(row[10]?' · 未确认 GPS 端点':'')));
+      if(city.realV12&&(k===0||k===3))info.append(el('div','日界标记，不参与活动建段。'));
+      if(city.realV12&&sample.hex?.[i]){
+        const zoomTo=el('button','定位网格 · H3 '+city.h3);
+        zoomTo.onclick=()=>{center=project(row);zoom=city.h3===10?17:14;hexOn=true;draw()};
+        info.append(zoomTo);
+      }
+      if(k<4&&city.realV12){
+        const controls=el('div');controls.className='related';
+        sample.od.forEach(([from,to],j)=>{
+          if(i!==from&&i!==to)return;
+          const btn=el('button',pad(from+1)+' → '+pad(to+1));
+          btn.title=legLabel(sample.od[j]);
+          btn.onclick=()=>{pause();kind='od';buildList();focusItem(j)};
+          controls.append(btn);
+        });
+        info.append(controls);
+      }
       if(k===4||k===5){
         const parent=sample.od.findIndex(r=>r[0]<i&&i<r[1]);
         const explanation=k===4?'交通途经，未据此判断上下车。':'GPS 路径观测，未据此判断停留。';
@@ -211,9 +341,17 @@ function focusItem(i,pan=true,t){
         info.append(el('div',explanation));
       }
     }else{
-      info.append(el('b',title(a)+' → '+title(b)),el('div',span(start,end)+' · '+legLabel(row)+' · 节点 '+(a+1)+' → '+(b+1)));
+      info.append(el('b',title(a)+' → '+title(b)),el('div',span(start,end)+' · '+legLabel(row)+' · '+pad(a+1)+' → '+pad(b+1)));
+      for(const line of legEvidence(row))info.append(el('div',line));
       const via=sample.nodes.slice(a+1,b).map((n,j)=>n[4]>=4?pad(a+2+j)+' '+(n[7]||roles[n[4]]):null).filter(Boolean);
-      if(via.length)info.append(el('div','途中经过 '+via.join(' → ')));
+      if(via.length){
+        info.append(el('div','途经观测 '+via.join(' → ')));
+        const trail=el('details');trail.append(el('summary','逐点时差与直线距离'));
+        for(let j=a;j<b;j++){
+          trail.append(el('div',pad(j+1)+' → '+pad(j+2)+' · '+legEvidence([j,j+1,sample.nodes[j][3],sample.nodes[j+1][2],-1])[0]));
+        }
+        info.append(trail);
+      }
     }
     setMinute(t??start);
     if(pan)ensureVisible();
@@ -244,6 +382,7 @@ $('play').onclick=()=>{
 
 // Web Mercator. Only visible tiles are requested; the interactive SVG works without a tile service.
 const canvas=$('canvas'),plot=$('plot');
+let hexOn=true;
 let zoom=12,center=[0,0],showTiles=true,drag=null,ignoreClick=false;
 const world=()=>256*2**zoom;
 function project([lon,lat]){
@@ -256,7 +395,7 @@ function xy(row){
 function fit(subset){
   const pts=(Array.isArray(subset)?subset:sample.nodes).map(project), bounds=[0,1].map(i=>[Math.min(...pts.map(p=>p[i])),Math.max(...pts.map(p=>p[i]))]);
   center=bounds.map(([a,b])=>(a+b)/2);
-  zoom=Math.max(2,Math.min(15,...bounds.map(([a,b],i)=>Math.log2(Math.max(80,i?canvas.clientHeight-136:canvas.clientWidth-118)/256/(b-a)))));
+  zoom=Math.max(2,Math.min(18,...bounds.map(([a,b],i)=>Math.log2(Math.max(80,i?canvas.clientHeight-136:canvas.clientWidth-118)/256/(b-a)))));
   draw();
 }
 function current(){
@@ -269,51 +408,120 @@ function ensureVisible(){
     if(points.length===1)center=project(sample.nodes[index]);else fit();
   }
 }
-function tileLayer(){
-  const root=$('tiles');
-  $('credit').hidden=!showTiles;
-  $('tileToggle').textContent=showTiles?'隐藏底图':'加载底图';
-  $('tileToggle').setAttribute('aria-pressed',showTiles);
-  if(!showTiles){root.replaceChildren();$('tileStatus').textContent='网格示意';return}
-  const tileZoom=Math.round(zoom), tileSize=world()/2**tileZoom;
-  const left=center[0]*world()-canvas.clientWidth/2, top=center[1]*world()-canvas.clientHeight/2;
-  const old=new Map(Array.from(root.children).map(n=>[n.dataset.id,n]));
-  function status(){
-    const tiles=Array.from(root.children);
-    $('tileStatus').textContent=tiles.some(t=>t.dataset.bad)?'部分底图不可用 · 网格示意':'';
-  }
-  for(let x=Math.floor(left/tileSize);x*tileSize<left+canvas.clientWidth;x++){
-    for(let y=Math.floor(top/tileSize);y*tileSize<top+canvas.clientHeight;y++){
-      if(y<0||x<0||x>=2**tileZoom||y>=2**tileZoom)continue;
-      const key=tileZoom+'/'+x+'/'+y;
-      let img=old.get(key);
-      if(!img){
-        img=el('img');img.alt='';img.dataset.id=key;
-        img.onerror=()=>{img.hidden=true;img.dataset.bad='1';status()};
-        img.src='https://tile.openstreetmap.org/'+key+'.png';
-        root.append(img);
-      }
-      old.delete(key);
-      const px=Math.round(x*tileSize-left), py=Math.round(y*tileSize-top);
-      img.style.left=px+'px';img.style.top=py+'px';
-      img.style.width=(Math.round((x+1)*tileSize-left)-px)+'px';
-      img.style.height=(Math.round((y+1)*tileSize-top)-py)+'px';
-    }
-  }
-  old.forEach(n=>n.remove());status();
+const baseMap=document.getElementById('map-package');
+const blocks=baseMap?JSON.parse(baseMap.textContent):[];
+let renderEpoch=0, previousView='', paintCache=new Map();
+async function getBlock(b){
+  if(paintCache.has(b))return paintCache.get(b);
+  const data=Uint8Array.from(atob(b[5]),c=>c.charCodeAt(0));
+  const promise=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  paintCache.set(b,promise);
+  if(paintCache.size>450)paintCache.delete(paintCache.keys().next().value);
+  return promise;
 }
+async function tileLayer(){
+  const root=$('tiles'),W=canvas.clientWidth,H=canvas.clientHeight;
+  const snapshot=[center[0],center[1],zoom,W,H,city.id,showTiles].join(',');
+  if(snapshot===previousView)return;
+  previousView=snapshot;
+  const epoch=++renderEpoch;
+  const enabled=city.realV12&&blocks.length>0;
+  $('tileToggle').hidden=!enabled;
+  $('credit').hidden=!(showTiles&&enabled);
+  $('tileToggle').textContent=showTiles?'隐藏底图':'灰色底图';
+  $('tileToggle').setAttribute('aria-pressed',showTiles);
+  if(!showTiles||!enabled){root.replaceChildren();$('tileStatus').textContent=enabled?'底图已隐藏':city.realV12?'成果网格':'上海历史样本 · 未附本地底图';return}
+  const D=world(),z=Math.floor(zoom);
+  const ll=(x,y)=>[(center[0]+(x-W/2)/D)*360-180,Math.atan(Math.sinh((.5-center[1]-(y-H/2)/D)*2*Math.PI))*180/Math.PI];
+  const [west,south]=ll(-40,H+30),[east,north]=ll(W+40,-30);
+  const x0=(west-113)*1e5,y0=(south-23)*1e5,x1=(east-113)*1e5,y1=(north-23)*1e5;
+  const inBox=(a,b,c,d)=>a<x1&&c>x0&&b<y1&&d>y0;
+  const chunks=blocks.filter(([level,a,b,c,d])=>z>=level&&inBox(a,b,c,d));
+  try{
+    const parts=await Promise.all(chunks.map(getBlock));
+    if(epoch!==renderEpoch)return;
+    const c=el('canvas'),res=Math.min(2,window.devicePixelRatio||1);
+    c.width=W*res;c.height=H*res;c.style.width=W+'px';c.style.height=H+'px';
+    const g=c.getContext('2d');g.scale(res,res);g.fillStyle='#eeefef';g.fillRect(0,0,W,H);
+    const projectX=x=>((x/1e5+293)/360-center[0])*D+W/2;
+    const projectY=y=>((1-Math.asinh(Math.tan((y/1e5+23)*Math.PI/180))/Math.PI)/2-center[1])*D+H/2;
+    const groups=Array.from({length:15},()=>[]);
+    for (const part of parts)for (const row of part)if(inBox(...row.slice(0,4)))groups[row[4]].push(row);
+    const line=(k,col,weight,area=false)=>{
+      g.strokeStyle=g.fillStyle=col;g.lineWidth=weight;g.lineJoin='round';g.lineCap='round';
+      g.beginPath();
+      for(const r of groups[k]){
+        g.moveTo(projectX(r[6]),projectY(r[7]));
+        for(let i=8;i<r.length;i+=2)g.lineTo(projectX(r[i]),projectY(r[i+1]));
+        if(area)g.closePath();
+      }
+      if(area)g.fill('nonzero');else g.stroke();
+    };
+    line(10,'#dde0de',1,true);line(9,'#bdc9cd',1,true);line(8,'#b5c5ca',Math.max(1,zoom-13));
+    const f=Math.max(.38,Math.min(2.6,2**((zoom-14)/2.8)));
+    for(const k of [6,5,4,3,2,1]){
+      const w=[0,5,4,3.2,2.4,1.75,1.0][k]*f;
+      line(k,k<4?'#b5b8ba':'#d0d2d2',w+1.4);line(k,k===1?'#faf9f6':'#fff',w);
+    }
+    g.setLineDash([4,3]);line(7,'#9c9fa1',Math.max(1,f*1.2));g.setLineDash([]);
+    const boxes=[],seen=new Set();
+    for(const k of [11,12,13,14,9,10,1,2,3,4,5,7]){
+      for(const r of groups[k]){
+        const text=r[5];
+        if(!text||text.length>22||seen.has(text))continue;
+        let x=projectX((r[0]+r[2])/2),y=projectY((r[1]+r[3])/2);
+        const size=k>10?(k===11?16:13):11;
+        if(k<11&&Math.hypot(projectX(r[2])-projectX(r[0]),projectY(r[3])-projectY(r[1]))<size*text.length*.85)continue;
+        const half=size*text.length/2;
+        if(x<half||x>W-half||y<30||y>H-35||boxes.some(([u,v,w])=>Math.abs(u-x)<half+w+16&&Math.abs(v-y)<24))continue;
+        boxes.push([x,y,half]);seen.add(text);
+        g.font=(k>10?'600 ':'')+size+'px Microsoft YaHei, sans-serif';g.textAlign='center';
+        g.strokeStyle='#ffffffee';g.lineWidth=3;g.strokeText(text,x,y);g.fillStyle=k>10?'#535c61':'#747c80';g.fillText(text,x,y);
+      }
+    }
+    root.replaceChildren(c);
+    $('tileStatus').textContent=chunks.length?'':'此范围无本地底图';
+    c.dataset.features=groups.reduce((n,x)=>n+x.length,0);
+  }catch(err){console.error(err);$('tileStatus').textContent='底图解码失败'}
+}
+
 function svg(tag,attrs,parent=plot,label){
   const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
   if(label!=null)n.textContent=label;
   parent.append(n);return n;
 }
-function target(label,select){
-  const g=svg('g',{role:'button',tabindex:0,'aria-label':label});
+function target(label,select,parent=plot){
+  const g=svg('g',{role:'button',tabindex:0,'aria-label':label},parent);
   svg('title',{},g,label);
   g.onclick=()=>{if(!ignoreClick)select()};
   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
   return g;
+}
+// Search nearest free rectangle, including slots between earlier labels.
+// A nearest feasible corner lies on the anchor or an obstacle/viewport edge.
+function markerBox(x,y,width,height,w,h,rects){
+  const left=3,top=51,right=w-width-3,bottom=h-height-52;
+  const ax=Math.max(left,Math.min(right,x-width/2));
+  const ay=Math.max(top,Math.min(bottom,y-height/2));
+  const box=(u,v)=>({x:u,y:v,right:u+width,bottom:v+height});
+  const free=(u,v)=>!rects.some(p=>u<p.right+3&&u+width>p.x-3&&v<p.bottom+3&&v+height>p.y-3);
+  if(free(ax,ay))return box(ax,ay);
+  const xs=new Set([ax,left,right]), ys=new Set([ay,top,bottom]);
+  for(const p of rects){
+    xs.add(Math.floor(p.x-width-3)).add(Math.ceil(p.right+3));
+    ys.add(Math.floor(p.y-height-3)).add(Math.ceil(p.bottom+3));
+  }
+  let best,dist=Infinity;
+  for(const u of xs){
+    if(u<left||u>right||(u-ax)**2>=dist)continue;
+    for(const v of ys){
+      if(v<top||v>bottom)continue;
+      const d=(u-ax)**2+(v-ay)**2;
+      if(d<dist&&free(u,v)){dist=d;best=box(u,v)}
+    }
+  }
+  return best||box(ax,ay);
 }
 function draw(){
   if(!sample||!canvas.clientWidth)return;
@@ -326,24 +534,36 @@ function draw(){
   $('scale').textContent=size>=1000?size/1000+' km':size+' m';
   const point=sample.nodes.map(xy), selected=current(), groups=new Map();
   point.forEach((p,i)=>{
-    const key=p.map(x=>Math.round(x)).join(',');
+    const key=sample.nodes[i].slice(0,2).join(',');
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(i);
   });
+  $('hexToggle').hidden=!sample.hex;
+  $('hexToggle').setAttribute('aria-pressed',hexOn);
+  $('hexToggle').textContent=(hexOn?'隐藏':'显示')+' H3-'+(city.h3||'');
+  if(hexOn&&sample.hex){
+    for(const ix of groups.values()){
+      const ring=sample.hex[ix[0]];
+      if(!ring)continue;
+      const on=ix.some(i=>selected.includes(i));
+      const shape=svg('polygon',{points:ring.map(p=>xy(p).join(',')).join(' '),stroke:on?'#c56d15':'#09645c',fill:on?'#f39529':'#0a938b','fill-opacity':on?.26:.16,'stroke-width':on?2:1.6,'pointer-events':'none','data-cell':ix[0]});
+    }
+  }
   const legs=sample.od.map((r,i)=>i).sort((a,b)=>Number(a===index)-Number(b===index));
   for(const i of legs){
     const [a,b,,,tier]=sample.od[i], [x,y]=point[a],[u,v]=point[b];
     const active=kind==='od'&&index===i, dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
-    const line=active?'#ce5122':tier?'#116e78':'#52738b';
-    const label='路段 '+(i+1)+' · '+title(a)+' → '+title(b)+' · '+legLabel(sample.od[i]);
+    const line=active?'#ce5122':tier>0?'#116e78':'#52738b';
+    const label='相邻记录 '+(i+1)+' · '+title(a)+' → '+title(b)+' · '+legLabel(sample.od[i]);
     const group=target(label,()=>{pause();kind='od';buildList();focusItem(i)});
     const mx=(x+u)/2,my=(y+v)/2;
-    const bend=Math.min(50,len*.16);
+    const bend=sample.od.some(r=>point[r[0]][0]===u&&point[r[0]][1]===v&&point[r[1]][0]===x&&point[r[1]][1]===y)?Math.min(35,len*.10):0;
     const cx=mx-dy*bend/(len||1),cy=my+dx*bend/(len||1);
-    const d=len<1?'M'+x+' '+y+' c-48 -58 48 -58 0 0':'M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v;
+    if(len<1){group.remove();continue}
+    const d='M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v;
     svg('path',{d,stroke:'transparent','stroke-width':16,fill:'none'},group);
     svg('path',{d,stroke:'white','stroke-width':active?7:5,fill:'none'},group);
-    svg('path',{d,stroke:line,'stroke-width':active?4:2.6,'stroke-dasharray':tier?'none':'5 4',fill:'none'},group);
+    svg('path',{d,stroke:line,'stroke-width':active?4:2.6,'stroke-dasharray':tier>0?'none':'5 4',fill:'none'},group);
     if(len>54)svg('path',{d:'M-6 -5L6 0L-6 5Z',fill:line,transform:'translate('+(mx+cx)/2+' '+(my+cy)/2+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'},group);
   }
   // Only illustrate the observation order, without fitting a road or rail route.
@@ -358,46 +578,77 @@ function draw(){
       svg('path',{d,stroke:'#5271a3','stroke-width':2.5,'stroke-dasharray':'1 6','stroke-linecap':'round',fill:'none','pointer-events':'none'});
     }
   }
-  const ordered=Array.from(groups.values()).sort((a,b)=>Number(a.some(i=>selected.includes(i)))-Number(b.some(i=>selected.includes(i))));
+  // Group identical stored coordinates, never distinct coordinates rounded at a zoom level.
+  // Place repeated visits first. A leader preserves the exact anchor when labels collide.
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const rects=[{x:w-51,y:h/2-66,right:w,bottom:h/2+66}];
+  const status=$('tileStatus');
+  if(status.textContent)rects.push({x:status.offsetLeft,y:status.offsetTop,
+    right:status.offsetLeft+status.offsetWidth,bottom:status.offsetTop+status.offsetHeight});
+  const ordered=[...groups.values()].sort((a,b)=>b.length-a.length);
+  const compact=w<520;
+  const candidates=[];
   for(const ids of ordered){
-    const here=ids.find(i=>selected.includes(i)), active=here!==undefined;
-    const waypoint=ids.find(j=>sample.nodes[j][4]>=4);
-    const i=active?here:(waypoint??ids[0]), [x,y]=point[i];
-    const label=ids.map(j=>pad(j+1)+' '+title(j)+' · '+span(...sample.nodes[j].slice(2,4))).join('\n');
-    const group=target(label,()=>{
-      pause();const next=kind==='nodes'&&active?ids[(ids.indexOf(index)+1)%ids.length]:i;
-      if(kind!=='nodes'){kind='nodes';buildList()}focusItem(next);
-    });
-    group.setAttribute('transform','translate('+x+' '+y+')');
-    const compact=canvas.clientWidth<520;
-    const color=active?'#ce5122':'#006b63';
-    if(active)svg('circle',{r:21,fill:color,opacity:.2},group);
-    const marker={transform:compact?'scale(.78)':'scale(1)',stroke:active?'#ee6a2f':'white','stroke-width':active?4:2.5};
-    if(sample.nodes[i][4]===4)svg('rect',{x:-14,y:-14,width:28,height:28,rx:5,fill:'#5647ab',...marker},group);
-    else if(sample.nodes[i][4]===5)svg('path',{d:'M0 -19 L19 0 L0 19 L-19 0 Z',fill:'#1769a5',...marker},group);
-    else svg('circle',{r:compact?10:active?15:13,fill:color,stroke:'white','stroke-width':2.5},group);
-    svg('text',{y:compact?3:4,fill:'white','font-size':compact?10:12,'font-weight':700,'text-anchor':'middle'},group,pad(i+1));
-    if(ids.length>1){
-      svg('rect',{x:8,y:-20,width:22,height:15,rx:7,fill:'#163437'},group);
-      svg('text',{x:19,y:-9,fill:'white','font-size':10,'text-anchor':'middle'},group,'×'+ids.length);
+    const [x,y]=point[ids[0]], count=ids.length;
+    if(x<0||x>w||y<0||y>h)continue;
+    const step=compact?28:32;
+    const cols=Math.min(count,Math.max(1,Math.floor((w-64)/step)));
+    const width=step*cols,height=step*Math.ceil(count/cols);
+    const box=markerBox(x,y,width,height,w,h,rects);
+    rects.push(box);
+    candidates.push({ids,box,step,cols,width,height});
+    const ax=box.x+width/2,ay=box.y+height/2;
+    if(Math.hypot(x-ax,y-ay)>4){
+      svg('line',{x1:x,y1:y,x2:ax,y2:ay,stroke:'#44605e','stroke-width':1.5,'pointer-events':'none'});
+      svg('circle',{cx:x,cy:y,r:3,fill:'#44605e','pointer-events':'none'});
     }
-    const place=sample.nodes[i][7];
-    if(place&&active){
+  }
+  const active=c=>c.ids.some(i=>selected.includes(i));
+  candidates.sort((a,b)=>Number(active(a))-Number(active(b)));
+  for(const entry of candidates){
+    const {ids,box,step,cols,width,height}=entry;
+    const capsule=ids.length>1;
+    const parent=svg('g',{class:capsule?'capsule':'marker',transform:'translate('+box.x+' '+box.y+')'});
+    if(capsule)svg('rect',{width,height,rx:step/2,fill:'#163437',stroke:'white','stroke-width':2},parent);
+    ids.forEach((i,k)=>{
+      const n=sample.nodes[i],role=n[4],on=selected.includes(i);
+      const label=pad(i+1)+' '+title(i)+' · '+roles[role]+' · '+span(n[2],n[3]);
+      const group=target(label,()=>{
+        pause();if(kind!=='nodes'){kind='nodes';buildList()}focusItem(i);
+      },parent);
+      group.dataset.node=i;
+      group.setAttribute('aria-pressed',String(on));
+      group.setAttribute('transform','translate('+((k%cols+.5)*step)+' '+((Math.floor(k/cols)+.5)*step)+')');
+      const color=on?'#ce5122':role===4?'#5647ab':role===5?'#1769a5':'#006b63';
+      const r=step/2-(capsule?2:1);
+      svg('rect',{width:step,height:step,x:-step/2,y:-step/2,fill:'transparent'},group);
+      if(on&&!capsule)svg('circle',{r:r+5,fill:color,opacity:.18},group);
+      const marker={fill:color,stroke:capsule&&!on?'#163437':'white','stroke-width':on?2.5:1.8};
+      if(role===4)svg('rect',{x:-r,y:-r,width:2*r,height:2*r,rx:5,...marker},group);
+      else if(role===5)svg('path',{d:'M0 -'+(r+1)+' L'+(r+1)+' 0 L0 '+(r+1)+' L-'+(r+1)+' 0 Z',...marker},group);
+      else svg('circle',{r,...marker},group);
+      svg('text',{y:4,fill:'white','font-size':compact?10:12,'font-weight':700,'text-anchor':'middle'},group,pad(i+1));
+    });
+    const here=ids.find(i=>selected.includes(i));
+    const place=here===undefined?null:sample.nodes[here][7];
+    if(place){
       const name=place.length>16?place.slice(0,15)+'…':place;
-      const w=name.length*12+22;
-      const tx=Math.max(-x+4,Math.min(canvas.clientWidth-x-w-4,-w/2));
-      const ty=[23,-49].find(top=>y+top>=50&&y+top+25<canvas.clientHeight-45&&
-        point.every(([u,v])=>u<x+tx-18||u>x+tx+w+18||v<y+top-18||v>y+top+43));
+      const tw=name.length*12+22;
+      const tx=Math.max(4,Math.min(w-tw-4,box.x+(width-tw)/2));
+      const ty=[box.bottom+6,box.y-31].find(t=>t>=50&&t+25<h-45&&
+        !rects.some(p=>p.right+2>tx&&p.x-2<tx+tw&&p.bottom+2>t&&p.y-2<t+25));
       if(ty!==undefined){
-        svg('rect',{x:tx,y:ty,width:w,height:25,rx:7,fill:'#163437'},group);
-        svg('text',{x:tx+w/2,y:ty+17,fill:'white','font-size':12,'text-anchor':'middle'},group,name);
+        const tag=svg('g',{'pointer-events':'none'});
+        svg('rect',{x:tx,y:ty,width:tw,height:25,rx:7,fill:'#163437'},tag);
+        svg('text',{x:tx+tw/2,y:ty+17,fill:'white','font-size':12,'text-anchor':'middle'},tag,name);
+        rects.push({x:tx,y:ty,right:tx+tw,bottom:ty+25});
       }
     }
   }
 }
 function zoomBy(change,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
   const prev=world();
-  zoom=Math.min(15,Math.max(2,zoom+change));
+  zoom=Math.min(18,Math.max(2,zoom+change));
   const ratio=1/prev-1/world();
   center=[center[0]+(x-canvas.clientWidth/2)*ratio,center[1]+(y-canvas.clientHeight/2)*ratio];
   draw();
@@ -405,6 +656,7 @@ function zoomBy(change,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
 $('plus').onclick=()=>zoomBy(1);
 $('minus').onclick=()=>zoomBy(-1);
 $('fit').onclick=fit;
+$('hexToggle').onclick=()=>{hexOn=!hexOn;draw()};
 $('tileToggle').onclick=()=>{showTiles=!showTiles;draw()};
 canvas.onkeydown=e=>{if(e.key==='+'||e.key==='=')zoomBy(1);if(e.key==='-')zoomBy(-1)};
 canvas.onwheel=e=>{

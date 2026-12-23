@@ -133,3 +133,32 @@ header .shell{height:54px}.heading{display:none}h1{font-size:17px;gap:6px}h1 svg
 .sampler label span,.summary strong+small{display:none}
 .key{gap:5px}.key span{gap:2px}
 }
+.related{display:flex;gap:6px;flex-wrap:wrap}
+#details summary{font-size:12px;color:var(--teal);cursor:pointer}
+#details details{margin-top:4px}
+#plot g[data-node]:focus-visible{outline:2px solid #eda06a;outline-offset:1px}
+#plot g[data-node] text{pointer-events:none}
+#details{max-height:52%}
+@media(max-width:840px){.focus{grid-template-rows:clamp(315px,41vh,385px) 345px}}
+@media(max-width:600px){#details{padding:9px 12px}}
+
+.map{background-image:none;background-color:#e3e6e7}#tiles{filter:grayscale(1) contrast(.89) brightness(1.03);opacity:.96}.maptop{gap:5px}.maptop .compass{margin-right:auto}#details button{font-size:12px;min-height:26px} @media(max-width:520px){.maptop .compass{font-size:10px}.maptop button{font-size:11px;padding:2px 5px}}
+
+#readings{position:relative;height:23px;margin:3px 0 4px;border-bottom:1px solid #b7c5ca}
+#readings button{position:absolute;top:3px;margin:0;padding:0;border:0;width:4px;height:18px;min-height:0;border-radius:2px;transform:translateX(-2px);background:#758991}
+#readings .source0{background:#aa6517}#readings .source1{background:#158174}#readings .source3{background:#165fa2}
+#readings button:hover,#readings button:focus{background:#ca451a;width:7px;z-index:2}
+#readingNote{font-size:13px;line-height:1.6;color:#344b57;margin-top:6px}
+#od{font-size:12px;white-space:normal;line-height:1.45}#nodes{white-space:nowrap}
+
+#cityPanel{margin:12px 0;padding:clamp(16px,3vw,34px)}
+#cityPanel h2{font-size:22px}#cityPanel p{color:#425458;line-height:1.7}
+#cityPanel .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#cityPanel button{display:grid;text-align:left;gap:5px;padding:16px;height:auto}
+#cityPanel button b{font-size:21px}#cityPanel button[aria-pressed=true]{background:#075951;color:white}
+#cityPanel .scroller{overflow:auto}#cityPanel table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cityPanel td,#cityPanel th{border-bottom:1px solid #d6e3e0;text-align:right;padding:13px}
+#cityPanel th:first-child{text-align:left}#cityPanel .chosen{background:#e7f4ee;color:#085554}
+#cityPanel .roleTotals{display:flex;flex-wrap:wrap;gap:20px;padding:12px 0;color:#075951}
+@media(max-width:650px){#cityPanel .steps{grid-template-columns:repeat(2,1fr)}#cityPanel td,#cityPanel th{padding:9px}}
+#cityPanel button[aria-pressed=true] small{color:#d3f4ea}

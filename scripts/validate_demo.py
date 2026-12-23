@@ -1,4 +1,4 @@
-"""Offline checks for the public V12 synthetic examples and V11.1.1 Shanghai archive. Standard library only."""
+"""Offline checks for the public V12 aggregate counts and V11.1.1 Shanghai archive. Standard library only."""
 import json
 import re
 from pathlib import Path
@@ -30,20 +30,28 @@ def main():
         hierarchy = [0, 0, 0, 0]
         check(city["file"] == "data/" + code + ".json", code)
         check(city["date"] == ("2026-05-08" if code == "sh" else "2024-12-24"), code)
-        synthetic = code != "sh"
-        check(city["synthetic"] is synthetic, code)
-        check(city["version"] == ("12.0" if synthetic else "11.1.1"), code)
-        if synthetic:
-            s = city["summary"]
-            check(s["n"] == 500, code)
-            check(all(type(s[f]) is int and s[f] >= 0 for f in
-                      ("spatial","strict","timed","direct","both","transit","gps")), code)
-            check(s["spatial"] >= s["strict"] >= s["timed"] >= s["both"], code)
-            check(s["spatial"] >= s["direct"] >= s["both"], code)
-            check(s["timed"] + s["direct"] - s["both"] <= s["spatial"], code)
-        else:
-            check("summary" not in city, code)
-        step = 5 if synthetic else 15
+        check(city["synthetic"] is False and city["count"] == 500, code)
+        if code != "sh":
+            check(city["realV12"] and city["aggregateOnly"] and city["version"]=="12.0",code)
+            check(set(city)=={"id","name","date","count","file","version","synthetic","summary","aggregateOnly","realV12"},code)
+            counts=json.loads((ROOT/city["file"]).read_text("utf-8"))
+            check(set(counts)=={"roles","pairs","days","unknown"},code)
+            roles, matrix, days=counts["roles"],counts["pairs"],counts["days"]
+            check(len(roles)==6 and len(matrix)==len(days)==4 and all(len(r)==6 for r in matrix),code)
+            check(all(type(x) is int and 0<=x<=100000 for x in roles+days+sum(matrix,[])+[counts["unknown"]]),code)
+            check(roles[0]==roles[3]==500 and 500>=days[0]>=days[1]>=days[2]>=days[3] and counts["unknown"]<=500,code)
+            for n,space,strict,clock,point,both in matrix:
+                check(n>=space>=strict>=clock>=both and space>=point>=both and point+clock-both<=space,code)
+            sums=[sum(q) for q in zip(*matrix)]
+            check(sums[0]==roles[1]+roles[2]-500,code)
+            expected=dict(zip(("spatial","strict","timed","direct","both"),sums[1:]))
+            expected.update(n=500,transit=roles[4],gps=roles[5])
+            check(city["summary"]==expected,code)
+            reports.append(dict(city=code,counts=sums))
+            continue
+        check(city["version"]=="11.1.1" and "summary" not in city,code)
+        synthetic=False
+        step=15
         samples = json.loads((ROOT / city["file"]).read_text("utf-8"))
         check(city["count"] == len(samples) == 500, code)
         check(city["featured"] in {r["id"] for r in samples}, code)

@@ -1,0 +1,43 @@
+"""Pack a local-only HTML file using the same viewer and a chosen data directory."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+DEMO = REPO / "demo"
+
+
+def build(data, output):
+    data, output = data.resolve(), output.resolve()
+    if output.suffix.lower() != ".html" or output.is_relative_to(REPO):
+        raise ValueError("Choose a local HTML output path outside the public repository")
+    manifest = json.loads((data / "manifest.json").read_text("utf-8"))
+    payload = {"data/manifest.json": manifest}
+    for city in manifest["cities"]:
+        filename = city["file"]
+        if not re.fullmatch(r"data/[a-z]{2}\.json", filename):
+            raise ValueError("Unexpected city file")
+        rows = json.loads((data / Path(filename).name).read_text("utf-8"))
+        if not rows or len(rows) != city["count"]:
+            raise ValueError(filename)
+        payload[filename] = rows
+    html = (DEMO / "index.html").read_text("utf-8")
+    css = (DEMO / "viewer.css").read_text("utf-8")
+    js = (DEMO / "viewer.js").read_text("utf-8")
+    data_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).replace("<", r"\u003c")
+    html = re.sub(r'<link rel="stylesheet" href="\./viewer\.css[^"]+">', lambda _: "<style>" + css + "</style>", html)
+    html = re.sub(r'<script src="\./viewer\.js[^"]+" defer></script>', "", html)
+    html = html.replace("<head>", """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">""")
+    html = html.replace("</body>", '<script id="local-samples" type="application/json">' + data_json +
+                        "</script><script>" + js + "</script></body>")
+    with output.open("x", encoding="utf-8") as dest:
+        dest.write(html)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--data", type=Path, default=DEMO / "data")
+    cli.add_argument("--out", required=True, type=Path)
+    args = cli.parse_args()
+    build(args.data, args.out)
