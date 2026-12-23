@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 584" width="1200" height="584" role="img" aria-labelledby="t d"><title id="t">沿途观测，怎样组成一次出行？</title><desc id="d">从商场到公园，地铁站和单次 GPS 记录提供沿途线索。下方分列活动、计时和长停转移的观察单位。</desc><style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}</style>
+<rect x="0" y="0" width="1200" height="584" rx="18" fill="#f3f8f6"/>
+<text x="36" y="48" fill="#123f40" font-size="30" font-weight="700" text-anchor="start">沿途观测，怎样组成一次出行？</text>
+<text x="1164" y="46" fill="#007267" font-size="17" font-weight="700" text-anchor="end">MOBILITY FUSION    /    V12.0</text>
+<rect x="34" y="74" width="1132" height="60" rx="10" fill="#123f40"/>
+<text x="56" y="111" fill="#fff" font-size="20" font-weight="650" text-anchor="start">观测来源</text>
+<circle cx="255" cy="104" r="5" fill="#7bd6bc"/>
+<text x="270" y="111" fill="#f1fdfa" font-size="19" font-weight="550" text-anchor="start">场景识别</text>
+<circle cx="480" cy="104" r="5" fill="#7bd6bc"/>
+<text x="495" y="111" fill="#f1fdfa" font-size="19" font-weight="550" text-anchor="start">Wi-Fi 连接</text>
+<circle cx="705" cy="104" r="5" fill="#7bd6bc"/>
+<text x="720" y="111" fill="#f1fdfa" font-size="19" font-weight="550" text-anchor="start">稳定 Wi-Fi</text>
+<circle cx="938" cy="104" r="5" fill="#7bd6bc"/>
+<text x="953" y="111" fill="#f1fdfa" font-size="19" font-weight="550" text-anchor="start">定时 GPS</text>
+<rect x="34" y="148" width="1132" height="225" rx="12" fill="white"/>
+<text x="56" y="183" fill="#47716f" font-size="18" font-weight="600" text-anchor="start">日内顺序</text>
+<path d="M149 230 H1051" stroke="#89a5a9" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/>
+<circle cx="149" cy="230" r="18" fill="#007267"/><circle cx="149" cy="230" r="6" fill="white"/>
+<text x="149" y="279" fill="#123f40" font-size="22" font-weight="700" text-anchor="middle">商场</text>
+<text x="149" y="304" fill="#007267" font-size="18" font-weight="600" text-anchor="middle">停留</text>
+<rect x="430" y="215" width="30" height="30" rx="5" fill="#5d49ac"/>
+<text x="445" y="279" fill="#123f40" font-size="22" font-weight="700" text-anchor="middle">地铁站</text>
+<text x="445" y="304" fill="#5d49ac" font-size="18" font-weight="600" text-anchor="middle">交通途经</text>
+<path d="M755 211 l19 19 -19 19 -19 -19Z" fill="#18629c"/>
+<text x="755" y="279" fill="#123f40" font-size="22" font-weight="700" text-anchor="middle">单次定位</text>
+<text x="755" y="304" fill="#18629c" font-size="18" font-weight="600" text-anchor="middle">GPS 途经</text>
+<circle cx="1051" cy="230" r="18" fill="#007267"/><circle cx="1051" cy="230" r="6" fill="white"/>
+<text x="1051" y="279" fill="#123f40" font-size="22" font-weight="700" text-anchor="middle">公园</text>
+<text x="1051" y="304" fill="#007267" font-size="18" font-weight="600" text-anchor="middle">短停</text>
+<path d="M149 316 V339 H1051 V316 M1043 326 L1051 316 L1059 326" stroke="#007267" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="395" y="316" width="410" height="42" rx="18" fill="#e0f3eb"/>
+<text x="600" y="344" fill="#007267" font-size="20" font-weight="700" text-anchor="middle">两个活动端点 · 一条出行连接</text>
+<rect x="34" y="388" width="370" height="133" rx="10" fill="white"/>
+<rect x="54" y="409" width="5" height="22" rx="2" fill="#007267"/>
+<text x="70" y="428" fill="#007267" font-size="21" font-weight="700" text-anchor="start">流向与活动</text>
+<text x="54" y="467" fill="#183837" font-size="18" font-weight="400" text-anchor="start">空间 OD 描述起终点分布</text>
+<text x="54" y="494" fill="#183837" font-size="18" font-weight="400" text-anchor="start">严格 OD 再核对两端活动</text>
+<rect x="415" y="388" width="370" height="133" rx="10" fill="white"/>
+<rect x="435" y="409" width="5" height="22" rx="2" fill="#18629c"/>
+<text x="451" y="428" fill="#18629c" font-size="21" font-weight="700" text-anchor="start">行程与点间计时</text>
+<text x="435" y="467" fill="#183837" font-size="18" font-weight="400" text-anchor="start">常规计时需要可靠的起止时间</text>
+<text x="435" y="494" fill="#183837" font-size="18" font-weight="400" text-anchor="start">相邻点的时间差单独判断</text>
+<rect x="796" y="388" width="370" height="133" rx="10" fill="white"/>
+<rect x="816" y="409" width="5" height="22" rx="2" fill="#5d49ac"/>
+<text x="832" y="428" fill="#5d49ac" font-size="21" font-weight="700" text-anchor="start">长停间转移</text>
+<text x="816" y="467" fill="#183837" font-size="18" font-weight="400" text-anchor="start">追踪两个长停地点之间的联系</text>
+<text x="816" y="494" fill="#183837" font-size="18" font-weight="400" text-anchor="start">中途短停另行记录</text>
+<text x="36" y="559" fill="#123f40" font-size="18" font-weight="700" text-anchor="start">时间轴</text>
+<rect x="230" y="544" width="17" height="17" rx="4" fill="#007267"/>
+<text x="256" y="559" fill="#183837" font-size="18" font-weight="400" text-anchor="start">会话支持</text>
+<rect x="460" y="544" width="17" height="17" rx="4" fill="#79cbb1"/>
+<text x="486" y="559" fill="#183837" font-size="18" font-weight="400" text-anchor="start">推断在场</text>
+<rect x="690" y="544" width="17" height="17" rx="4" fill="#d78340"/>
+<text x="716" y="559" fill="#183837" font-size="18" font-weight="400" text-anchor="start">移动证据</text>
+<rect x="920" y="544" width="17" height="17" rx="4" fill="#c1d3d6"/>
+<text x="946" y="559" fill="#183837" font-size="18" font-weight="400" text-anchor="start">未知时段</text>
+</svg>
