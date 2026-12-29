@@ -52,9 +52,13 @@ section{background:white;border:1px solid var(--edge);border-radius:13px;min-wid
 #mapBox:fullscreen .paths{z-index:450}
 #wayToggle[aria-pressed=true]{background:#f5effa;color:#76459f;border-color:#e2d0f0}
 #mapLegend a{margin-left:auto}
-#mapLegend .line.adjacent{border-top:2px dashed #94a6b2}
+#mapLegend .line.adjacent{border-top:2px dashed #617384}
 #mapLegend [hidden]{display:none}
-#mapLegend .line.both{border-top:3px solid #007366}
+#mapLegend .line.both{border-top:3px solid #00665e}
+#mapLegend .line.spatial{border-top:2px dashed #4263c7}
+#levels [data-layer]::before{content:"";display:inline-block;width:16px;margin-right:5px;vertical-align:middle;border-top:2px dashed #617384}
+#levels [data-layer=spatial]::before{border-color:#4263c7}
+#levels [data-layer=activity]::before{border-top:3px solid #00665e}
 #mapTip:empty,#coverage:empty{display:none}
 #coverage{position:absolute;left:15px;top:14px;font-size:12px;background:#fff;color:#774711}
 #map .leaflet-control-scale{margin:0 0 9px 11px}

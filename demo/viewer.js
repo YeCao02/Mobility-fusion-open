@@ -1,9 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id),all=(s,root=document)=>Array.from(root.querySelectorAll(s));
-const src=['SceneReco','WiFiConnect','WiFiStable','Timing'],colors=['#a33186','#dd6a12','#138889','#355ee5'];
+const src=['SceneReco','WiFiConnect','WiFiStable','Timing'],colors=['#a5358e','#de701d','#18868d','#315dde'];
 const role=['','STAY 长停','STOP 短停候选','复现 GPS'],ink=['','#007466','#c06b10','#3f66bf'];
 const station=['','地铁','','铁路','机场'],wp=['','定时定位','地铁途经','地铁上车线索','地铁下车线索','地铁换乘线索','铁路途经','出发定位','无线途经','折返线索','交通枢纽'];
-const flags=['','DAY START','DAY END','DAY START · END'],levels=['未计 OD','OD','OD · 两端已确认'],paint=['#94a6b2','#007366','#007366'];
+const flags=['','DAY START','DAY END','DAY START · END'],levels=['未计 OD','OD','OD · 两端已确认'],paint=['#617384','#4263c7','#00665e'];
+const layers={chain:false,spatial:true,activity:false};
+function edgeStyle(k){return k===2&&layers.activity?2:k&&layers.spatial?1:layers.chain?0:-1}
 const axis=['','#369988','#e8b457','#597bce','#e3eaec'],states=['','会话覆盖','推断在场','移动','未知'];
 const meters=['<150 m','150–500 m','0.5–1 km','1–3 km','3–5 km','5–10 km','10–20 km','20–50 km','≥50 km'];
 const tally=(x,f)=>x.reduce((a,v)=>a+Number(f(v)),0), num=x=>x.toLocaleString('en-US'),pad=x=>String(x).padStart(2,'0');
@@ -11,7 +13,7 @@ const time=b=>pad(Math.floor(b/60))+':'+pad(b%60),period=(a,b)=>a===b?time(a)+' 
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>',tag=(s,k='')=>s?'<span class="badge '+k+'">'+s+'</span>':'';
 const escaped=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const label=i=>city.id.toUpperCase()+'-'+String(i+1).padStart(3,'0');
-let meta,city,rows,shown=[],ix=-1,rec,level=0,sel=null,only=false,token=0,cityMap,registry;
+let meta,city,rows,shown=[],ix=-1,rec,sel=null,only=false,token=0,cityMap,registry;
 const cache=new Map();
 async function get(path){
  if(window.packed)return window.packed[path];
@@ -29,7 +31,7 @@ async function loadCity(id,index){
  city=c;rows=data;cityMap=base;sel=null;
  $('cities').innerHTML=meta.cities.map(x=>'<button data-city="'+x.id+'" aria-pressed="'+(x===c)+'" class="'+(x===c?'active':'')+'">'+x.name+'</button>').join('');
  $('day').innerHTML=(c.id==='sh'?option(0,'全部日期'):'')+Object.keys(c.days).map(d=>option(d,c.month.slice(-2)+'-'+pad(d))).join('');
- $('filter').value='all';$('query').value='';level=0;only=false;
+ $('filter').value='all';$('query').value='';only=false;
  registry=tiles;
  filter(Number.isInteger(index)&&index>=0&&index<rows.length?index:c.example-1);
  $('work').removeAttribute('aria-busy');
@@ -98,8 +100,11 @@ function select(kind,id){
 function redraw(focus=false){
  if(!rec)return;
  const a=active();
- all('[data-level]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.level===level));
- all('[data-level]').forEach(el=>el.classList.toggle('active',+el.dataset.level===level));
+ for(const el of all('[data-layer]')){
+  const name=el.dataset.layer;
+  el.setAttribute('aria-pressed',layers[name]);
+  $(name+'Legend').hidden=!layers[name];
+ }
  $('only').setAttribute('aria-pressed',!!(only&&sel));$('only').disabled=!sel;
  $('clear').hidden=!sel;
  const total=tally(rec.o,o=>o[5]),filtered=tally(rec.o,o=>o[4]?0:o[5]);
@@ -152,7 +157,7 @@ function details(a,total,filtered){
  const head=(id,t,n)=>$(id).innerHTML=t+'<b>'+num(n)+'</b>';
  const trail=w=>(wp[w[2]]||'途经')+(w[8]?' · '+escaped(w[8]):'');
  for(let i=0;i<rec.s.length;i++){
-  const [u,v,l,dist,nom,gap]=rec.s[i];if(l<level)continue;
+  const [u,v,l,dist,nom,gap]=rec.s[i];if(!l&&!layers.chain)continue;
   const points=rec.w.map((w,j)=>[w,j]).filter(([w])=>w[3]===i+1).sort((a,b)=>a[0][6]-b[0][6]);
   trips+=card('s',i+1,a.s.has(i+1),'<b>'+u+' → '+v+'</b>'+tag(levels[l],l?'level2':'level0'),'<span>'+meters[dist]+'</span><span>名义时差 '+(nom?'约 '+nom+' 分':'不足 1 分')+'</span>',(points.length?points.length+' 个途经点':'无途经点')+(gap===1?' · 会话与首个远点重叠':''));
   for(const [w,j] of points)trips+=card('w',j+1,a.w.has(j+1),'<b>◆ '+w[6]+' · '+trail(w)+'</b>'+tag('WAYPOINT'),'<small>'+time(w[0])+' · '+src[w[1]]+'</small>','','way');
@@ -170,11 +175,11 @@ function details(a,total,filtered){
   const trace=w?trail(rec.w[w-1])+(rec.w[w-1][3]?' · 段 '+rec.w[w-1][3]:''):v?'到访 '+v:'独立上报';
   obs+=card('o',i,a.o.has(i),'<b>'+dot(colors[k])+src[k]+'</b>'+tag(kept?trace:'已过滤',kept?(w?'purple':''):'pale'),'<small>'+time(bin)+' · 格 '+rec.o[i][6]+'</small><strong>'+n+' 条</strong>');
  });
- $('auxLegend').hidden=level>0;head('tripHead',level?'移动':'连接',tally(rec.s,s=>s[2]>=level));head('visitHead','到访',rec.v.length);
+ head('tripHead',layers.chain?'连接':'移动',tally(rec.s,s=>layers.chain||s[2]>0));head('visitHead','到访',rec.v.length);
  head('obsHead','上报',sel&&only?tally([...a.o],i=>rec.o[i][5]):total);
 
  $('tripStats').textContent='OD '+tally(rec.s,s=>s[2]>0)+' · 其中两端已确认 '+tally(rec.s,s=>s[2]===2);
- put('trips',trips,rec.s.length?'没有计入 OD 的移动。选择“全部连接”可查看相邻到访。':'当天只有一次到访，没有相邻连接。');
+ put('trips',trips,rec.s.length?'没有计入 OD 的移动。打开“全段”可查看相邻到访。':'当天只有一次到访，没有相邻连接。');
  put('visits',vis,'当日没有到访。');put('events',obs,'当前选择没有直接归属的上报。');
 }
 function overview(show){
@@ -184,12 +189,12 @@ function overview(show){
  $('summary').innerHTML='<h1>十城 · 5,000 个真实设备日</h1><p>大湾区内地九市 2024-12-24 · 上海 2026-05-01 至 05-14。点击城市进入样本。各组等额抽样，仅用于查看重建结果。</p><section><table><thead><tr>'+['城市','设备日','到访','途经点','全部连接','OD','其中两端已确认','无 OD 的设备日'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+meta.cities.map(c=>tr('<button data-city="'+c.id+'">'+c.name+' ↗</button>',c.count,c.stats)).join('')+'</tbody><tfoot>'+tr('合计',5000,meta.stats)+'</tfoot></table></section><p>样本含 '+num(meta.stats.reports)+' 条上报。OD 按空间移动统计。两端已确认的 OD 已包含在总数中。无 OD 的设备日仍计入设备日总数。</p>';
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-index],[data-city],[data-level],[data-v],[data-s],[data-o],[data-w],[data-g]');
+ const el=e.target.closest('[data-index],[data-city],[data-layer],[data-v],[data-s],[data-o],[data-w],[data-g]');
  if(!el)return;
  const d=el.dataset;
  if(d.city){overview(false);loadCity(d.city);return}
  if(d.index!==undefined){pick(+d.index);return}
- if(d.level!==undefined){level=+d.level;sel=null;redraw();return}
+ if(Object.hasOwn(layers,d.layer)){layers[d.layer]=!layers[d.layer];sel=null;redraw();return}
  for(const k of ['v','w','o','s','g'])if(d[k]!==undefined){select(k,+d[k]);break}
 });
 $('help').onclick=()=>$('guide').showModal();
