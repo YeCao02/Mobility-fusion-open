@@ -1,29 +1,42 @@
-# Mobility Fusion · Reconstructing daily mobility from location observations
+# Mobility Fusion · Reconstructing daily mobility
 
-[中文](README.md)
+[中文](README.md) · [Project page](https://yecao02.github.io/Mobility-fusion-open/) · **[Explore ten cities →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-**Mobility Fusion V12.0** combines scene, Wi-Fi and GPS observations from mobile SDKs to reconstruct daily activity chains. It identifies places and distinguishes sustained stays, short stops and observations along the way.
+The **V13.3 H** viewer uses the **V1.5** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
 
-For example, a device leaves a mall, passes a metro station, records one GPS fix and stops briefly in a park. The mall and the park form the endpoints of one trip. The station and the GPS fix supply evidence along the way.
+[![A day in Guangzhou, the sample-wide map, the four-source timeline and linked evidence](assets/figures/demo-h.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043)
 
-**[Explore the ten-city demo →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
+## Two starting points
 
+- [Guangzhou GZ-043](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043) has five visits and four consecutive pairs. Select **空间 OD** to see the three spatial movements. Visits 3 and 4 remain distinct even though their separation is below 150 m.
+- [Shanghai SH-131](https://yecao02.github.io/Mobility-fusion-open/demo/?city=sh&sample=SH-131) includes four waypoints. Select a movement to highlight its endpoints. Select a visit and click **只看关联** to isolate its supporting reports.
 
-![V12.0 separates activities and waypoints, then evaluates trips, time intervals and transfers between stays](assets/figures/mobility_fusion_v12_en.svg)
+Use the arrow keys to change samples and Esc to clear a selection. **十城概览** opens the city comparison.
 
-## Reading a day
+## Sample
 
-- **Places and activities.** Scene records identify places such as stations, malls and parks. Wi-Fi connections, stable Wi-Fi observations and GPS fixes help distinguish sustained stays, short stops and waypoints. A place can appear in several visits on the same day.
-- **Time and continuity.** The timeline separates session evidence, inferred presence, movement evidence and unknown periods. Consecutive days can provide context for stays and trips spanning midnight.
-- **Flows and durations.** Spatial origin–destination (OD) links describe flows. Strict OD checks for activity at both endpoints. Timed trips also require reliable departure and arrival times. Point intervals are evaluated separately. Transfers between sustained stays can include intervening short stops.
+| Group | Dates | Device-days |
+|---|---|---:|
+| Guangzhou, Foshan, Shenzhen, Dongguan, Zhuhai, Zhongshan, Huizhou, Jiangmen and Zhaoqing | 24 December 2024 | 500 per city, 4,500 total |
+| Shanghai | Random selection across 1–14 May 2026, all dates represented | 500 total |
 
-## Demo data
+The sample includes one day per device, drawn from randomly selected partitions. It contains **23,024 visits, 10,812 spatial OD links and 4,245 waypoints**. Of the spatial links, 4,527 have activity evidence at both ends. All 2,242 days with no spatial OD are retained. The city quotas support exploration, not population estimates.
 
-| Area | Version and date | What the viewer shows |
-|---|---|---|
-| Nine mainland cities of the Greater Bay Area | V12.0 · 2024-12-24 | Aggregate counts for 500 randomly sampled device-days per city. Select a measure to compare endpoint types. |
-| Shanghai | V11.1.1 · 2026-05-08 | 500 previously published historical examples with gridded locations and 15-minute time bins. |
+The sequence diagram uses day-specific letters for recurring coarse areas and 15-minute time bins. The map counts distinct devices across all 500 samples in the group and displays cells with at least ten devices. No individual map key, UUID, personal coordinates, cell address, venue name or precise timestamp is published.
 
-The nine-city sample assigns each device-day to the city of its first eligible visit. Days without spatial OD links remain in the sample. A single GPS observation places a device at one instant. Adjacency alone cannot establish travel or continuous residence.
+[Pipeline overview](docs/pipeline-overview.md) · [Sampling, field dictionary and checks](docs/demo-h.md) · [Manifest](demo/data/manifest.json)
 
-[Pipeline overview (Chinese)](docs/pipeline-overview.md) · [Sampling, fields and validation (Chinese)](docs/demo-v12.md)
+## Local use
+
+From the repository root, use Python 3.10 or later.
+
+```sh
+python scripts/validate_demo.py
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+Open [the local viewer](http://127.0.0.1:8080/demo/). For a self-contained HTML file, run `python scripts/build_offline_demo.py --out ../mobility-fusion.html`. Choose a new path outside the repository.
+
+The production engine, source records and linkage files remain private. Earlier extraction scripts document historical releases only.
+
+Basemap roads and water features © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
