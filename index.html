@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="查看十城 5,000 个真实设备日中的到访、移动、途经点和四源上报。">
+<link rel="icon" href="data:,">
+<title>Mobility Fusion · 十城多源轨迹重建</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f39;background:#f5f8f7;font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.65}
+header,main,footer{max-width:1250px;width:91%;margin:auto}
+header,nav,footer,.brand,.links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:22px 0;font-size:14px}
+header{border-bottom:1px solid #d7e4e2}
+a{color:#00665e;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{gap:10px;font-size:19px;font-weight:750;letter-spacing:-.6px}
+.hero{display:grid;grid-template-columns:38fr 62fr;gap:4%;align-items:center;padding:clamp(40px,6vw,88px) 0}
+small{color:#00665e;font-size:13px;font-weight:650;letter-spacing:1px}
+h1{margin:.38em 0 .42em;font-size:clamp(35px,4.35vw,66px);letter-spacing:-.052em;line-height:1.2}
+p{color:#47616b;margin:0 0 18px}
+.links{gap:10px;margin-top:28px}
+.links a{font-weight:600;font-size:15px;padding:11px 19px;border-radius:9px;border:1px solid #b8d3cc;background:#fff}
+.links a:first-child{background:#00665e;border-color:#00665e;color:white}
+.preview{display:block;border:1px solid #cededb;box-shadow:0 16px 48px #123e3612;border-radius:14px;overflow:hidden}
+.preview img{width:100%;height:auto;display:block}
+dl{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;border-top:1px solid #cbded8;border-bottom:1px solid #cbded8;margin:0;padding:26px 0}
+dt{color:#4b6973;font-size:14px}
+dd{margin:0;color:#07544f;font-size:clamp(24px,3vw,39px);font-weight:630;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:30px 0}
+h2{font-size:19px;margin:5px 0 10px}
+footer{border-top:1px solid #d7e4e2;color:#57727c}
+@media(max-width:850px){.hero,section{grid-template-columns:1fr;gap:18px}.preview{margin-top:12px}header,nav,footer{gap:12px;font-size:13px}header{padding:13px 0}.brand{font-size:16px}h1{font-size:clamp(37px,8vw,58px)}h1 br{display:none}dl{display:grid;grid-template-columns:1fr 1fr}section{padding-bottom:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#00665e"/><path d="M9 29 18 11 30 25" fill="none" stroke="white" stroke-linecap="round" stroke-width="3"/><circle cx="9" cy="29" r="4" fill="#beed87"/><circle cx="18" cy="11" r="4" fill="white"/><circle cx="30" cy="25" r="4" fill="#beed87"/></svg>Mobility Fusion</div>
+<nav><a href="./demo/">十城演示</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/README_en.md" lang="en">English</a><a href="https://github.com/YeCao02/Mobility-fusion-open">GitHub ↗</a></nav></header>
+<main>
+<div class="hero"><div><small>V13.3 H　/　多源轨迹重建</small>
+<h1>从定位上报<br>读懂一天的移动</h1>
+<p>在大湾区九市和上海，浏览 5,000 个去标识化的真实设备日。点选一次到访，看看哪些场景、Wi-Fi 和 GPS 上报支持了它。</p>
+<div class="links"><a href="./demo/">浏览十城轨迹　→</a><a href="./demo/?city=sh">查看上海</a></div>
+</div>
+<a class="preview" href="./demo/?city=gz&amp;sample=GZ-043"><img src="./assets/figures/demo-h.png" width="1480" height="1000" alt="打开广州样本 GZ-043，查看五次到访、三条空间 OD 和四源上报"></a></div>
+<dl><div><dt>城市 · 每城 500 个设备日</dt><dd>10</dd></div><div><dt>到访节点</dt><dd>23,024</dd></div><div><dt>空间 OD</dt><dd>10,812</dd></div><div><dt>途经点</dt><dd>4,245</dd></div></dl>
+<section>
+<div><h2>同一地点，一天能去几次？</h2><p><a href="./demo/?city=gz&amp;sample=GZ-043">广州 GZ-043</a> 的五次到访依次落在 A、B、C、C、A 三个区域。切换到空间 OD，看看四段相邻连接中哪三段计入了移动。</p></div>
+<div><h2>上报之间的空白意味着什么？</h2><p>在 <a href="./demo/?city=sh&amp;sample=SH-131">上海 SH-131</a> 的日内时间轴上，对照会话覆盖和离散刻度。时间按 15 分钟展示。单日图保留到访顺序，地图汇总每城 500 台设备，仅显示至少 10 台到访的网格。</p></div>
+</section>
+</main>
+<footer><span>大湾区 2024-12-24　·　上海 2026-05-01 至 05-14</span><nav><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">重建方法</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-h.md">抽样与字段</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></nav></footer>
+</body>
+</html>

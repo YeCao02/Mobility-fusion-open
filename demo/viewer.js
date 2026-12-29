@@ -1,684 +1,274 @@
 'use strict';
-const $ = id => document.getElementById(id);
-const roles = ['日始','停留','短停','日终','交通途经点','GPS 途经点'];
-const places = ['','地铁','站名已排除','铁路','机场','场景观测'];
-const sources = ['场景识别','Wi-Fi 连接','Wi-Fi 稳定','定时 GPS'];
-const levels = ['未计出行','空间 OD','严格 OD','常规计时 OD'];
-const observedStates = ['', '会话支持','推断在场','移动证据','未知'];
-let states=observedStates;
-const offline=$('local-samples');
-const embedded=offline?JSON.parse(offline.textContent):null;
-const colors = ['', '#00776d','#79cbb1','#e38a3e','#d6e0e2'];
-let cities, city, data, sample, kind, index, minute, timer, request=0;
-const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
-const pad=x=>String(x).padStart(2,'0');
-const time=t=>pad(Math.floor(t/60))+':'+pad(t%60);
-const span=(a,b)=>time(a)+(a===b?'':' – '+time(b));
-const duration=m=>(m>=60?Math.floor(m/60)+'h ':'')+(m%60||m===0?m%60+'m':'');
-const pct=m=>100*m/1440+'%';
-function roleName(n){return n[4]===2&&n[10]&&n[8]===1?'单次 GPS · 短停候选':roles[n[4]]}
-const title=i=>sample.nodes[i][7]||places[sample.nodes[i][5]]||roleName(sample.nodes[i]);
-const query=new URLSearchParams(location.search);
-async function load(url){
-  if(embedded)return embedded[url.split('?')[0].replace(/^\.\//,'')];
-  const r=await fetch(url);
-  if(!r.ok)throw Error('Data unavailable');
-  return r.json();
+const $=id=>document.getElementById(id),all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const src=['SceneReco','WiFiConnect','WiFiStable','Timing'],colors=['#a33186','#dd6a12','#138889','#355ee5'];
+const role=['','STAY 长停','STOP 短停候选','复现 GPS'],ink=['','#007466','#c06b10','#3f66bf'];
+const station=['','地铁','','铁路','机场'],wp=['','定时定位','地铁途经','地铁上车线索','地铁下车线索','地铁换乘线索','铁路途经','出发定位','无线途经','折返线索','交通枢纽'];
+const flags=['','DAY START','DAY END','DAY START · END'],levels=['相邻记录','空间 OD','双端活动'],paint=['#94a6b2','#4671dd','#007366'];
+const axis=['','#369988','#e8b457','#597bce','#e3eaec'],states=['','会话覆盖','推断在场','移动','未知'];
+const meters=['<150 m','150–500 m','0.5–1 km','1–3 km','3–5 km','5–10 km','10–20 km','20–50 km','≥50 km'];
+const tally=(x,f)=>x.reduce((a,v)=>a+Number(f(v)),0), num=x=>x.toLocaleString('en-US'),pad=x=>String(x).padStart(2,'0');
+const time=b=>pad(Math.floor(b/4))+':'+pad((b%4)*15),period=(a,b)=>a===b?time(a)+' 同档':time(a)+' – '+time(b);
+const dot=c=>'<i class="dot" style="background:'+c+'"></i>',tag=(s,k='')=>s?'<span class="badge '+k+'">'+s+'</span>':'';
+const mono=n=>n>26?mono(Math.floor((n-1)/26))+String.fromCharCode(65+(n-1)%26):String.fromCharCode(64+n);
+const label=i=>city.id.toUpperCase()+'-'+String(i+1).padStart(3,'0'),geoLocal=window.localDisplay;
+let meta,city,rows,shown=[],ix=-1,rec,level=0,sel=null,only=false,token=0,cityMap,zoomState;
+const cache=new Map();
+async function get(path){
+ if(window.packed)return window.packed[path];
+ if(!cache.has(path))cache.set(path,fetch('./'+path+'?h=1331',{credentials:'omit'}).then(res=>{if(!res.ok)throw Error('加载失败 '+res.status);return res.json()}).catch(e=>{cache.delete(path);throw e}));
+ return cache.get(path);
 }
-function error(){
-  $('loading').hidden=false;
-  $('loading').textContent='样本暂时无法加载，请切换城市或刷新页面。';
-  $('dashboard').hidden=true;
+function error(e){$('alert').hidden=false;$('alert').textContent='无法加载演示数据。请通过项目网站或本地启动器打开。'+e.message}
+function option(x,t){return '<option value="'+x+'">'+t+'</option>'}
+async function loadCity(id,index){
+ const ticket=++token,c=meta.cities.find(x=>x.id===id)||meta.cities[0];
+ $('alert').hidden=true;$('work').setAttribute('aria-busy','true');
+ try{
+ const [data,base]=await Promise.all([get(c.file),geoLocal?geoLocal.load(c.id):get('data/'+c.id+'-map.json')]);
+ if(token!==ticket)return;
+ city=c;rows=data;cityMap=base;sel=null;
+ $('cities').innerHTML=meta.cities.map(x=>'<button data-city="'+x.id+'" aria-pressed="'+(x===c)+'" class="'+(x===c?'active':'')+'">'+x.name+'</button>').join('');
+ $('day').innerHTML=(c.id==='sh'?option(0,'全部日期'):'')+Object.keys(c.days).map(d=>option(d,c.month.slice(-2)+'-'+pad(d))).join('');
+ $('filter').value='all';$('query').value='';level=0;only=false;
+ if(!geoLocal)mapDraw();else geoLocal.setup();
+ filter(Number.isInteger(index)&&index>=0&&index<rows.length?index:c.example-1);
+ $('work').removeAttribute('aria-busy');
+ }catch(e){if(ticket===token)error(e)}
 }
-async function start(){
-  const info=await load('./data/manifest.json?v=12obs4');
-  cities=info.cities;
-  $('city').replaceChildren(...cities.map(c=>new Option(c.name,c.id)));
-  $('city').disabled=false;
-  $('city').onchange=()=>selectCity($('city').value);
-  await selectCity(query.get('city'),query.get('sample'));
+function filter(target){
+ const q=$('query').value.trim().toUpperCase(),f=$('filter').value,day=+$('day').value;
+ shown=rows.map((r,i)=>i).filter(i=>{
+  const r=rows[i];if(day&&day!==r.d||q&&!label(i).includes(q))return false;
+  if(f==='metro')return r.w.some(w=>w[5]===1||w[5]===3);
+  if(f==='solo')return !r.s.some(s=>s[2]);
+  return f==='all'||r.s.some(s=>s[2]>=(f==='activity'?2:1))
+ });
+ $('match').textContent=shown.length+' / 500 个设备日';
+ $('list').innerHTML=shown.map(i=>{
+  const r=rows[i];let prev=0;
+  const strip=r.a.map(([b,k])=>{const w=b-prev;prev=b;return '<i style="background:'+axis[k]+';width:'+(w*100/96)+'%"></i>'}).join('');
+  return '<button class="sample" data-index="'+i+'"><div class="row"><b>'+label(i)+'</b><small>'+(city.id==='sh'?('05-'+pad(r.d)+' · '):'')+r.v.length+' 访 · '+tally(r.s,s=>s[2]>0)+' OD</small></div><div class="strip">'+strip+'</div></button>'
+ }).join('')||'<div class="empty">没有匹配项</div>';
+ if(!shown.includes(target))target=shown[0];
+ pick(target);
 }
-function showAggregate(raw){
-  const panel=$('cityPanel');
-  panel.replaceChildren();sample=null;data=[];
-  const note=el('p','九城展示同批设备日的实际统计。逐设备位置和时间轴仅在本地核查页显示。');
-  panel.append(el('h2',city.name+' · 相邻记录能说明什么？'),note);
-  const labels=['停留 → 停留','停留 → 短停','短停 → 停留','短停 → 短停'];
-  const counts=raw.pairs.reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0,0,0,0]);
-  const info=el('div');info.className='steps';
-  const tips=['按发生顺序记录相邻的停留或短停。日始和日终不在其中。','通过空间条件的端点联系。单次 GPS 也可能成为候选短停。','两端位置有交叉支持，仍需单独判断时刻。','起止时刻和路径检查也通过，可用于常规耗时分析。'];
-  const names=['相邻记录','空间 OD','严格 OD','常规计时'];
-  const msg=el('p');
-  const table=el('table');
-  const head=el('tr');for(const title of ['两端类型',...names,'点间计时'])head.append(el('th',title));table.append(head);
-  for(const [j,line] of raw.pairs.concat([counts]).entries()){
-    const tr=el('tr');tr.append(el('th',labels[j]||'合计'));
-    line.slice(0,5).forEach(x=>tr.append(el('td',x.toLocaleString('zh-CN'))));table.append(tr);
-  }
-  for(let i=0;i<4;i++){
-    const btn=el('button');btn.append(el('span',names[i]),el('b',counts[i].toLocaleString('zh-CN')+' 条'),el('small',raw.days[i]+' 个设备日'));
-    btn.onclick=()=>{
-      for(const b of info.children)b.setAttribute('aria-pressed',String(b===btn));
-      for(const r of table.rows)Array.from(r.cells).forEach((c,j)=>c.classList.toggle('chosen',j===i+1));
-      msg.textContent=tips[i];
-    };
-    info.append(btn)
-  }
-  const wrap=el('div');wrap.className='scroller';wrap.append(table);
-  panel.append(info,msg,wrap,el('p','点间计时独立判定，其中 '+counts[5]+' 条也可常规计时。当天有 '+raw.unknown+' 个设备日的分钟时间轴全为未知，仍可有瞬时观测。'));
-  const foot=el('div');foot.className='roleTotals';
-  raw.roles.forEach((v,i)=>foot.append(el('span',roles[i]+' '+v.toLocaleString('zh-CN'))));panel.append(foot);
-  info.children[1].click();
+function reveal(root,el,center=false){
+ if(!el)return;
+ const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();
+ if(b.top<a.top||b.bottom>a.bottom||center)root.scrollTop+=b.top-a.top-(a.height-b.height)/2;
+ if(b.left<a.left||b.right>a.right)root.scrollLeft+=b.left-a.left-(a.width-b.width)/2;
 }
-async function selectCity(id,key){
-  const ticket=++request;
-  $('waypoints').disabled=$('gps').disabled=true;
-  pause();
-  $('dashboard').hidden=true;
-  $('loading').textContent='正在读取城市样本…';
-  $('loading').hidden=false;
-  document.querySelectorAll('.sampler button, #sample').forEach(b=>b.disabled=true);
-  city=cities.find(c=>c.id===id)||cities[0];
-  $('city').value=city.id;
-  states=observedStates;
-  $('countTitle').textContent='当前样本';
-  $('aggregates').replaceChildren();
-  $('date').textContent=city.date;
-  $('version').textContent='V'+city.version;
-  $('sampleLabel').textContent=city.realV12?'实测样本':'历史样本';
-  $('gps').hidden=$('gpsKey').hidden=$('pointNote').hidden=!city.realV12;
-  $('summary').hidden=!city.summary;
-  const replaced=city.realV12&&query.get('city')===city.id&&/-D\d+$/.test(query.get('sample')||'');
-  $('context').textContent=city.realV12?(replaced?'原 D 系列为合成例，已下线。':'')+
-    '日始和日终只标日界。同格编号按时间排列。实线计入空间 OD，虚线只标相邻关系。':
-    '上海 · V11.1.1 历史样本。';
-  $('explain').textContent=city.realV12?(city.precision||'')+' 直线表示端点关系，无法据此确定交通方式。':
-    '上海历史样本按 15 分钟分档，仅展示随机代号、网格中心和部分公共场所名称。';
-  if(city.summary){
-    const s=city.summary;
-    $('sampleTitle').textContent=city.name+' · '+s.n+' 个设备日';
-    $('aggregates').replaceChildren(...[
-      ['空间 OD',s.spatial],['严格 OD',s.strict],['常规计时',s.timed],
-      ['点间计时',s.direct],['交通途经点',s.transit],['GPS 途经点',s.gps]
-    ].map(([label,n])=>{
-      const box=el('div');box.append(el('small',label),el('b',n.toLocaleString('zh-CN')));return box;
-    }));
-  }
-  try{
-    const raw=await load(city.file+'?v=12obs4');
-    if(ticket!==request)return;
-    const aggregate=!!city.aggregateOnly;
-    $('cityPanel').hidden=!aggregate;
-    document.querySelectorAll('.focus,.timeline,.metrics,footer,.sampler,.jumps').forEach(n=>n.hidden=aggregate);
-    if(aggregate){
-      $('context').textContent=replaced?'旧 D 系列与真实样本没有对应关系，已撤下。':'';
-      showAggregate(raw);$('dashboard').hidden=false;$('loading').hidden=true;
-      if(!embedded)history.replaceState(null,'','?city='+city.id);
-      return;
-    }
-    const rows=raw;
-    data=rows;
-    $('waypoints').disabled=!rows.some(d=>d.nodes.some(n=>n[4]===4));
-    $('gps').disabled=!rows.some(d=>d.nodes.some(n=>n[4]===5));
-    $('waypoints').title=$('waypoints').disabled?'该组示例无交通途经点':'定位下一处交通途经点';
-    $('gps').title=$('gps').disabled?'该组示例无 GPS 途经点':'定位下一处 GPS 途经点';
-    $('sample').replaceChildren(...rows.map(s=>new Option(s.id,s.id)));
-    $('loading').hidden=true;
-    $('dashboard').hidden=false;
-    document.querySelectorAll('.sampler button, #sample').forEach(b=>b.disabled=false);
-    select(rows.find(d=>d.id===key)||rows.find(d=>d.id===city.featured)||rows[0]);
-  }catch(e){if(ticket===request){console.error(e);error()}}
+function pick(i){
+ ix=Number.isInteger(i)?i:-1;rec=rows[ix];sel=null;
+ const j=shown.indexOf(ix);
+ $('next').disabled=j<0||j>=shown.length-1;$('prev').disabled=j<=0;
+ $('share').disabled=$('shuffle').disabled=!rec;
+ $('nothing').hidden=!!rec;$('detail').hidden=!rec;
+ $('title').textContent=city.name+(rec?' · '+label(ix):'');$('date').textContent=rec?city.month+'-'+pad(rec.d):'';
+ all('.sample.active').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current')});
+ if(!rec){if(location.protocol!=='file:')history.replaceState(null,'','?city='+city.id);return}
+ const item=$('list').querySelector('[data-index="'+ix+'"]');
+ item.classList.add('active');item.setAttribute('aria-current','true');reveal($('list'),item);
+ if(location.protocol!=='file:')history.replaceState(null,'','?city='+city.id+'&sample='+label(ix));
+ $('route').scrollLeft=0;$('route').scrollTop=0;
+ for(const root of all('.rows'))root.scrollTop=0;
+ if(geoLocal)geoLocal.draw(rec,cityMap[ix]);
+ redraw();
 }
-function select(d,role=4){
-  pause();
-  sample=d;
-  $('sample').value=d.id;
-  document.title=city.name+' · '+d.id+' | Mobility Fusion';
-  if(!embedded)history.replaceState(null,'','?'+new URLSearchParams({city:city.id,sample:d.id}));
-  $('nodes').textContent='节点 · '+d.nodes.length;
-  $('od').textContent=city.realV12?'相邻记录 '+d.od.length+' · 空间 OD '+d.od.filter(r=>r[4]>0).length:'连接 · '+d.od.length;
-  $('od').title='只显示成果中实际存在的段。';
-  metrics();
-  timeline();
-  kind='nodes';index=d.nodes.findIndex(n=>n[4]===role);
-  if(index<0)index=d.nodes.findIndex(n=>n[4]===5);
-  if(index<0)index=d.nodes.findIndex(n=>n[4]===1&&n[7]);
-  if(index<0)index=Math.max(0,d.nodes.findIndex(n=>n[4]===1));
-  buildList();
-  fit();
-  focusItem(index,false);
+function active(){
+ const v=new Set(),w=new Set(),s=new Set(),o=new Set();
+ if(sel){
+  const [kind,id]=sel;
+  if(kind==='v'){v.add(id);rec.w.forEach((q,i)=>{if(q[4]===id)w.add(i+1)})}
+  if(kind==='s'){s.add(id);v.add(rec.s[id-1][0]);v.add(rec.s[id-1][1]);rec.w.forEach((q,i)=>{if(q[3]===id)w.add(i+1)})}
+  if(kind==='w'){w.add(id);const p=rec.w[id-1];if(p[3])s.add(p[3]);if(p[4])v.add(p[4])}
+  if(kind==='o'){const p=rec.o[id];if(p[2])v.add(p[2]);if(p[3]){w.add(p[3]);let e=rec.w[p[3]-1];if(e[3])s.add(e[3])}o.add(id)}
+  if(kind!=='o')rec.o.forEach((p,i)=>{if(v.has(p[2])||w.has(p[3]))o.add(i)})
+ }
+ return {v,w,s,o};
 }
-$('sample').onchange=()=>select(data[$('sample').selectedIndex]);
-function offset(n){select(data[($('sample').selectedIndex+n+data.length)%data.length])}
-$('prev').onclick=()=>offset(-1);
-$('next').onclick=()=>offset(1);
-$('random').onclick=()=>offset(1+Math.floor(Math.random()*(data.length-1)));
-$('featured').onclick=()=>select(data.find(d=>d.id===city.featured)||data[0]);
-for(const [id,role] of [['waypoints',4],['gps',5]]){
-  $(id).onclick=()=>{
-    const first=data.indexOf(sample)+1;
-    const next=data.slice(first).concat(data.slice(0,first)).find(d=>d.nodes.some(n=>n[4]===role));
-    if(next)select(next,role);
-  };
+function select(kind,id){
+ sel=sel&&sel[0]===kind&&sel[1]===id?null:[kind,id];redraw(true);
 }
-function legLabel(row){
-  if(city.realV12&&row[4]===0){
-    if(row[11]===0)return '未通过基础检查';
-    if(row[9]===0)return '相距 '+Math.round(row[7])+' 米 · 未计出行';
-    return ['近距离','另有限制','另有限制','定位冲突','绕行风险','空档异地','位置有歧义'][row[9]]+' · 未计出行'
-  }
-  return levels[row[4]]+(row[6]===1?' · 点间计时':'');
+function redraw(focus=false){
+ if(!rec)return;
+ const a=active();
+ all('[data-level]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.level===level));
+ all('[data-level]').forEach(el=>el.classList.toggle('active',+el.dataset.level===level));
+ $('only').setAttribute('aria-pressed',!!(only&&sel));$('only').disabled=!sel;
+ $('clear').hidden=!sel;
+ const total=tally(rec.o,o=>o[5]),filtered=tally(rec.o,o=>o[4]?0:o[5]);
+ let text=rec.v.length+' 次到访　'+rec.w.length+' 个途经点　'+tally(rec.s,s=>s[2]>0)+' 条空间 OD　'+num(total)+' 条原报';
+ if(sel){const [k,id]=sel;
+  text=({v:'到访 '+id,s:'连接 '+id,w:'途经点 '+id,o:'上报组 '+(id+1)})[k]+'　·　'+tally([...a.o],i=>rec.o[i][5])+' 条关联上报';
+  if(k==='s')text+='（含两端和途经点）';
+  if(k==='o'&&!a.v.size&&!a.w.size)text+=rec.o[id][4]?' · 未归入节点':' · 已过滤';
+ }
+ $('info').textContent=text;
+ chain(a);clock(a);details(a,total,filtered);
+ if(geoLocal)geoLocal.highlight(a,level);
+ if(focus&&sel){
+  for(const key of ['events','trips','visits'])reveal($(key),$(key).querySelector('.active'));
+  const node=$('route').querySelector('.chosen');if(node)reveal($('route'),node);
+ }
 }
-function distance(i,j){
-  const [x,y]=sample.nodes[i], [u,v]=sample.nodes[j], rad=Math.PI/180;
-  const h=Math.sin((v-y)*rad/2)**2+Math.cos(y*rad)*Math.cos(v*rad)*Math.sin((u-x)*rad/2)**2;
-  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
-}
-function legEvidence(row){
-  const [i,j,a,b,tier,direct,timing]=row;
-  const net=distance(i,j),minutes=b-a;
-  const values='时差 '+minutes+' 分钟 · 直线 '+net.toFixed(2)+' km · '+
-    (minutes>0&&net>0?'约 '+(net*60/minutes).toFixed(1)+' km/h':net===0?'同网格，速度不详':'时差不足，速度不详');
-  const reason=sample.reasons?.find(r=>r[0]===i&&r[1]===j)?.[2];
-  const note=
-    tier===0?'仅记录两点的先后关系，未计为出行。':
-    tier===1?'可用于流向统计，未获严格 OD 许可。':
-    tier===2?'满足严格 OD，未获常规计时许可。':'满足严格 OD 和常规计时条件。';
-  const detail=city.realV12&&tier>0?[(direct===1?'直连':direct===0?'非直连':''),timing===1?'点间计时可用':timing===0?'点间计时不可用':''].filter(Boolean).join(' · '):'';
-  return [row.length>8?'引擎直距 '+(row[7]/1000).toFixed(2)+' km · 间隔 '+(row[8]/60).toFixed(2)+' 分钟'+(row[8]>0&&timing===1?' · 点间直线均速 '+(row[7]*3.6/row[8]).toFixed(1)+' km/h':''):values,note,reason||(city.realV12&&tier<=0?'未提供具体原因。':''),detail].filter(Boolean);
-}
-function metrics(){
-  function table(id,rows){
-    $(id).replaceChildren(...rows.map(([label,count])=>{
-      const p=el('p',label);p.append(el('b',count));return p;
-    }));
-  }
-  const nodes=sample.nodes;
-  table('roles',roles.slice(0,city.realV12?6:5).map((v,i)=>[v,nodes.filter(n=>n[4]===i).length]));
-  table('places',places.map((v,i)=>[v,nodes.filter(n=>n[5]===i).length]).filter(x=>x[0]&&(x[0]!=='站名已排除'||x[1]))
-    .concat([['含场所名',nodes.filter(n=>n[7]).length]]));
-  const rows=sample.od;
-  const counts=levels.slice(1).map((v,i)=>[v,rows.filter(s=>s[4]>i).length]);
-  if(city.realV12)counts.push(['点间计时',rows.filter(s=>s[6]===1).length],
-              ['两种计时重合',rows.filter(s=>s[4]===3&&s[6]===1).length]);
-  if(city.realV12)counts.unshift(['相邻记录',rows.length],['未计出行',rows.filter(r=>!r[4]).length],['其中基础检查未通过',rows.filter(r=>r[11]===0).length]);
-  table('counts',counts);
-  table('sources',sources.map((v,i)=>[v,nodes.filter(n=>n[6]===i).length]));
-}
-function timeline(){
-  const line=$('readings'),desc=$('readingNote'),fixes=sample.readings||[];
-  line.replaceChildren();line.hidden=desc.hidden=!fixes.length;
-  if(fixes.length){
-    const cells=new Map();
-    for(const [ms,src] of fixes){
-      if(ms<0||ms>=86400000)continue;
-      const tick=Math.floor(ms/60000);
-      if(!cells.has(tick))cells.set(tick,[]);
-      cells.get(tick).push([ms,src]);
-    }
-    for(const [tick,pts] of cells){
-      const btn=el('button'),[ms,src]=pts[0];
-      btn.style.left=pct(ms/60000);btn.className='source'+src;
-      btn.title=time(tick)+' · '+[...new Set(pts.map(v=>sources[v[1]]))].join(' / ')+' · '+pts.length+' 条';
-      btn.setAttribute('aria-label',btn.title);
-      btn.onclick=()=>{
-        pause();
-        let nearest=-1,best=Infinity;
-        sample.nodes.forEach((n,i)=>{if(n[4]===0||n[4]===3)return;
-          const delta=Math.min(Math.abs(n[2]-ms/60000),Math.abs(n[3]-ms/60000));
-          if(delta<best){nearest=i;best=delta}});
-        if(nearest>=0&&best<1){kind='nodes';buildList();focusItem(nearest,true,tick)}
-        else seek(tick);
-        $('clock').textContent=btn.title;
-      };
-      line.append(btn);
-    }
-    const t=sample.od.filter(r=>r[4]>0).length;
-    desc.textContent='当日上报起点 '+fixes.filter(r=>r[0]>=0&&r[0]<86400000).length+' 条，含 GPS '+fixes.filter(r=>r[1]===3&&r[0]>=0&&r[0]<86400000).length+' 条。下方色带表示可覆盖的时段。'+
-      (sample.axis.length===1&&sample.axis[0][2]===4?'有观测，但没有可确认的持续时段。':'')+
-      (sample.od.length&&!t&&sample.od.every(r=>r[9]===0)?'相邻点距离均不超过 500 米，空间 OD 为 0。':'');
-  }
-  const totals=[0,0,0,0,0];
-  const bar=$('track');bar.replaceChildren();
-  sample.axis.forEach(([a,b,s])=>{
-    totals[s]+=b-a;
-    if(b<=a)return;
-    const btn=el('button');
-    btn.style.width=pct(b-a);btn.style.background=colors[s];
-    btn.title=span(a,b)+' · '+states[s];
-    btn.setAttribute('aria-label',btn.title);
-    btn.onclick=e=>{
-      const step=city.realV12?1:15;
-      const t=e.detail?Math.max(a,Math.min(b-step,Math.floor((e.clientX-bar.getBoundingClientRect().left)/bar.clientWidth*1440/step)*step)):a;
-      seek(t);
-    };
-    bar.append(btn);
-  });
-  const cursor=el('div');cursor.id='cursor';bar.append(cursor);
-  $('durations').replaceChildren(...states.slice(1).map((name,i)=>{
-    const entry=el('span'), swatch=el('i');
-    swatch.style.background=colors[i+1];
-    entry.append(swatch,name,el('b',duration(totals[i+1])));return entry;
-  }));
-}
-function setMinute(t){
-  minute=t;
-  $('cursor').style.left=pct(t);
-  const period=sample.axis.find(([a,b])=>a<=Math.min(1439,t)&&Math.min(1439,t)<b);
-  $('clock').textContent=time(t)+'　'+(period?states[period[2]]+' · '+span(period[0],period[1]):'');
-}
-function seek(t){
-  pause();
-  for(const tab of ['nodes','od']){
-    const j=sample[tab].findIndex(r=>r[2]<=t&&(r[3]>t||r[2]===t));
-    if(j>=0){if(kind!==tab){kind=tab;buildList()}focusItem(j,true,t);return}
-  }
-  index=-1;
-  $('items').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));
-  $('details').replaceChildren(el('b',time(t)+' · 全天状态'),el('div','这个时间档未落入节点或路段区间。'));
-  if(!sample[kind].length){kind='nodes';buildList();for(const id of ['play','forward','back'])$(id).disabled=false}
-  setMinute(t);draw();
-}
-function buildList(){
-  const isNode=kind==='nodes';
-  $('nodes').setAttribute('aria-pressed',isNode);
-  $('od').setAttribute('aria-pressed',!isNode);
-  const items=$('items');
-  items.replaceChildren(...sample[kind].map((r,i)=>{
-    const btn=el('button'), box=el('div');
-    const caption=isNode?title(i):'节点 '+pad(r[0]+1)+' → '+pad(r[1]+1);
-    const note=isNode?[roleName(r),places[r[5]],sources[r[6]]].filter(s=>s&&s!==caption).slice(0,2).join(' · '):legLabel(r);
-    box.append(el('b',caption),el('small',note));
-    btn.append(el('em',pad(i+1)),box,el('time',span(r[2],r[3])));
-    if(isNode&&r[4]>=4)btn.className=r[4]===4?'waypoint':'gps';
-    btn.title=caption+' · '+note;
-    btn.onclick=()=>{pause();focusItem(i)};
-    return btn;
-  }));
-  if(!sample[kind].length)items.append(el('p','此样本没有日内路段'));
-}
-function focusItem(i,pan=true,t){
-  index=i;
-  const row=sample[kind][i];
-  Array.from($('items').children).forEach((b,j)=>b.setAttribute('aria-current',j===i));
-  const info=$('details');
-  info.replaceChildren();info.scrollTop=0;
-  if(row){
-    const list=$('items'), target=list.children[i];
-    const d=target.getBoundingClientRect().top-list.getBoundingClientRect().top;
-    if(d<0||d+target.offsetHeight>list.clientHeight)list.scrollTop+=d-list.clientHeight/2+target.offsetHeight/2;
-    const [a,b,start,end,k]=row;
-    if(kind==='nodes'){
-      info.append(el('b',pad(i+1)+'　'+title(i)),el('div',[span(start,end),roleName(row),places[row[5]],sources[row[6]]].filter(s=>s&&s!==title(i)).join(' · ')));
-      if(city.realV12&&row[4]===2&&row[10])info.append(el('div','短停候选，未证实持续停留。'));
-      if(city.realV12&&row.length>10)info.append(el('div','观测 '+row[8]+' 条 · 来源 '+row[9]+' 类'+(row[10]?' · 未确认 GPS 端点':'')));
-      if(city.realV12&&(k===0||k===3))info.append(el('div','日界标记，不参与活动建段。'));
-      if(city.realV12&&sample.hex?.[i]){
-        const zoomTo=el('button','定位网格 · H3 '+city.h3);
-        zoomTo.onclick=()=>{center=project(row);zoom=city.h3===10?17:14;hexOn=true;draw()};
-        info.append(zoomTo);
-      }
-      if(k<4&&city.realV12){
-        const controls=el('div');controls.className='related';
-        sample.od.forEach(([from,to],j)=>{
-          if(i!==from&&i!==to)return;
-          const btn=el('button',pad(from+1)+' → '+pad(to+1));
-          btn.title=legLabel(sample.od[j]);
-          btn.onclick=()=>{pause();kind='od';buildList();focusItem(j)};
-          controls.append(btn);
-        });
-        info.append(controls);
-      }
-      if(k===4||k===5){
-        const parent=sample.od.findIndex(r=>r[0]<i&&i<r[1]);
-        const explanation=k===4?'交通途经，未据此判断上下车。':'GPS 路径观测，未据此判断停留。';
-        if(parent>=0){
-          const [from,to]=sample.od[parent];
-          const button=el('button','查看完整连接 '+pad(from+1)+' → '+pad(to+1));
-          button.onclick=()=>{pause();kind='od';buildList();focusItem(parent);fit(sample.nodes.slice(from,to+1))};
-          info.append(button);
-        }
-        info.append(el('div',explanation));
-      }
-    }else{
-      info.append(el('b',title(a)+' → '+title(b)),el('div',span(start,end)+' · '+legLabel(row)+' · '+pad(a+1)+' → '+pad(b+1)));
-      for(const line of legEvidence(row))info.append(el('div',line));
-      const via=sample.nodes.slice(a+1,b).map((n,j)=>n[4]>=4?pad(a+2+j)+' '+(n[7]||roles[n[4]]):null).filter(Boolean);
-      if(via.length){
-        info.append(el('div','途经观测 '+via.join(' → ')));
-        const trail=el('details');trail.append(el('summary','逐点时差与直线距离'));
-        for(let j=a;j<b;j++){
-          trail.append(el('div',pad(j+1)+' → '+pad(j+2)+' · '+legEvidence([j,j+1,sample.nodes[j][3],sample.nodes[j+1][2],-1])[0]));
-        }
-        info.append(trail);
-      }
-    }
-    setMinute(t??start);
-    if(pan)ensureVisible();
-  }else{
-    info.textContent='可在活动节点和时间轴中查看当天记录。';
-  }
-  for(const id of ['play','forward','back'])$(id).disabled=!row&&sample[kind].length===0;
-  draw();
-}
-for(const tab of ['nodes','od'])$(tab).onclick=()=>{
-  pause();let target=sample[tab].findIndex(r=>r[2]<=minute&&minute<r[3]);
-  if(target<0)target=sample[tab].findIndex(r=>r[2]>=minute);
-  kind=tab;buildList();focusItem(Math.max(0,target));
-};
-function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 播放'}
-function step(by){const n=sample[kind].length;if(n)focusItem(index<0?(by>0?0:n-1):(index+by+n)%n)}
-$('forward').onclick=()=>{pause();step(1)};
-$('back').onclick=()=>{pause();step(-1)};
-$('play').onclick=()=>{
-  if(timer){pause();return}
-  if(index<0||index===sample[kind].length-1)focusItem(0);
-  $('play').textContent='Ⅱ 暂停';
-  timer=setInterval(()=>{
-    if(index===sample[kind].length-1)pause();else step(1);
-  },1500);
-};
-
-
-// Web Mercator. Only visible tiles are requested; the interactive SVG works without a tile service.
-const canvas=$('canvas'),plot=$('plot');
-let hexOn=true;
-let zoom=12,center=[0,0],showTiles=true,drag=null,ignoreClick=false;
-const world=()=>256*2**zoom;
-function project([lon,lat]){
-  return [(lon+180)/360,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2];
-}
-function xy(row){
-  const [x,y]=project(row);
-  return [(x-center[0])*world()+canvas.clientWidth/2,(y-center[1])*world()+canvas.clientHeight/2];
-}
-function fit(subset){
-  const pts=(Array.isArray(subset)?subset:sample.nodes).map(project), bounds=[0,1].map(i=>[Math.min(...pts.map(p=>p[i])),Math.max(...pts.map(p=>p[i]))]);
-  center=bounds.map(([a,b])=>(a+b)/2);
-  zoom=Math.max(2,Math.min(18,...bounds.map(([a,b],i)=>Math.log2(Math.max(80,i?canvas.clientHeight-136:canvas.clientWidth-118)/256/(b-a)))));
-  draw();
-}
-function current(){
-  if(index<0||!sample[kind][index])return [];
-  return kind==='nodes'?[index]:sample.od[index].slice(0,2);
-}
-function ensureVisible(){
-  const points=current().map(i=>xy(sample.nodes[i]));
-  if(points.some(([x,y])=>x<38||x>canvas.clientWidth-55||y<55||y>canvas.clientHeight-48)){
-    if(points.length===1)center=project(sample.nodes[index]);else fit();
-  }
-}
-const baseMap=document.getElementById('map-package');
-const blocks=baseMap?JSON.parse(baseMap.textContent):[];
-let renderEpoch=0, previousView='', paintCache=new Map();
-async function getBlock(b){
-  if(paintCache.has(b))return paintCache.get(b);
-  const data=Uint8Array.from(atob(b[5]),c=>c.charCodeAt(0));
-  const promise=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-  paintCache.set(b,promise);
-  if(paintCache.size>450)paintCache.delete(paintCache.keys().next().value);
-  return promise;
-}
-async function tileLayer(){
-  const root=$('tiles'),W=canvas.clientWidth,H=canvas.clientHeight;
-  const snapshot=[center[0],center[1],zoom,W,H,city.id,showTiles].join(',');
-  if(snapshot===previousView)return;
-  previousView=snapshot;
-  const epoch=++renderEpoch;
-  const enabled=city.realV12&&blocks.length>0;
-  $('tileToggle').hidden=!enabled;
-  $('credit').hidden=!(showTiles&&enabled);
-  $('tileToggle').textContent=showTiles?'隐藏底图':'灰色底图';
-  $('tileToggle').setAttribute('aria-pressed',showTiles);
-  if(!showTiles||!enabled){root.replaceChildren();$('tileStatus').textContent=enabled?'底图已隐藏':city.realV12?'成果网格':'上海历史样本 · 未附本地底图';return}
-  const D=world(),z=Math.floor(zoom);
-  const ll=(x,y)=>[(center[0]+(x-W/2)/D)*360-180,Math.atan(Math.sinh((.5-center[1]-(y-H/2)/D)*2*Math.PI))*180/Math.PI];
-  const [west,south]=ll(-40,H+30),[east,north]=ll(W+40,-30);
-  const x0=(west-113)*1e5,y0=(south-23)*1e5,x1=(east-113)*1e5,y1=(north-23)*1e5;
-  const inBox=(a,b,c,d)=>a<x1&&c>x0&&b<y1&&d>y0;
-  const chunks=blocks.filter(([level,a,b,c,d])=>z>=level&&inBox(a,b,c,d));
-  try{
-    const parts=await Promise.all(chunks.map(getBlock));
-    if(epoch!==renderEpoch)return;
-    const c=el('canvas'),res=Math.min(2,window.devicePixelRatio||1);
-    c.width=W*res;c.height=H*res;c.style.width=W+'px';c.style.height=H+'px';
-    const g=c.getContext('2d');g.scale(res,res);g.fillStyle='#eeefef';g.fillRect(0,0,W,H);
-    const projectX=x=>((x/1e5+293)/360-center[0])*D+W/2;
-    const projectY=y=>((1-Math.asinh(Math.tan((y/1e5+23)*Math.PI/180))/Math.PI)/2-center[1])*D+H/2;
-    const groups=Array.from({length:15},()=>[]);
-    for (const part of parts)for (const row of part)if(inBox(...row.slice(0,4)))groups[row[4]].push(row);
-    const line=(k,col,weight,area=false)=>{
-      g.strokeStyle=g.fillStyle=col;g.lineWidth=weight;g.lineJoin='round';g.lineCap='round';
-      g.beginPath();
-      for(const r of groups[k]){
-        g.moveTo(projectX(r[6]),projectY(r[7]));
-        for(let i=8;i<r.length;i+=2)g.lineTo(projectX(r[i]),projectY(r[i+1]));
-        if(area)g.closePath();
-      }
-      if(area)g.fill('nonzero');else g.stroke();
-    };
-    line(10,'#dde0de',1,true);line(9,'#bdc9cd',1,true);line(8,'#b5c5ca',Math.max(1,zoom-13));
-    const f=Math.max(.38,Math.min(2.6,2**((zoom-14)/2.8)));
-    for(const k of [6,5,4,3,2,1]){
-      const w=[0,5,4,3.2,2.4,1.75,1.0][k]*f;
-      line(k,k<4?'#b5b8ba':'#d0d2d2',w+1.4);line(k,k===1?'#faf9f6':'#fff',w);
-    }
-    g.setLineDash([4,3]);line(7,'#9c9fa1',Math.max(1,f*1.2));g.setLineDash([]);
-    const boxes=[],seen=new Set();
-    for(const k of [11,12,13,14,9,10,1,2,3,4,5,7]){
-      for(const r of groups[k]){
-        const text=r[5];
-        if(!text||text.length>22||seen.has(text))continue;
-        let x=projectX((r[0]+r[2])/2),y=projectY((r[1]+r[3])/2);
-        const size=k>10?(k===11?16:13):11;
-        if(k<11&&Math.hypot(projectX(r[2])-projectX(r[0]),projectY(r[3])-projectY(r[1]))<size*text.length*.85)continue;
-        const half=size*text.length/2;
-        if(x<half||x>W-half||y<30||y>H-35||boxes.some(([u,v,w])=>Math.abs(u-x)<half+w+16&&Math.abs(v-y)<24))continue;
-        boxes.push([x,y,half]);seen.add(text);
-        g.font=(k>10?'600 ':'')+size+'px Microsoft YaHei, sans-serif';g.textAlign='center';
-        g.strokeStyle='#ffffffee';g.lineWidth=3;g.strokeText(text,x,y);g.fillStyle=k>10?'#535c61':'#747c80';g.fillText(text,x,y);
-      }
-    }
-    root.replaceChildren(c);
-    $('tileStatus').textContent=chunks.length?'':'此范围无本地底图';
-    c.dataset.features=groups.reduce((n,x)=>n+x.length,0);
-  }catch(err){console.error(err);$('tileStatus').textContent='底图解码失败'}
+function chain(a){
+ const target=$('route'),n=rec.v.length;
+ const compact=target.clientWidth<520, width=Math.max(target.clientWidth,compact?86+(n-1)*62:134+(n-1)*102),height=Math.max(175,target.clientHeight-(width>target.clientWidth?15:0),90+(Math.max(...rec.v.map(v=>v[6]))-1)*45);
+ const places=Math.max(...rec.v.map(v=>v[6]));
+ const X=i=>n===1?width/2:(compact?45:77)+(width-(compact?83:135))*i/(n-1), Y=p=>places===1?height/2:45+(height-91)*(p-1)/(places-1);
+ let s='<svg width="'+width+'" height="'+height+'" role="group" aria-label="按顺序的到访与移动">';
+ for(let p=1;p<=places;p++){
+  const y=Y(p);s+='<path stroke="#e3eaed" stroke-dasharray="4 5" d="M38 '+y+'H'+(width-12)+'"/><text x="18" y="'+(y+4)+'" fill="#71858d" font-size="12" font-weight="600">'+mono(p)+'</text>';
+ }
+ rec.s.forEach(([u,v,l,dist],i)=>{
+  if(l<level)return;
+  let x=X(u-1),y=Y(rec.v[u-1][6]),x2=X(v-1),y2=Y(rec.v[v-1][6]),m=(x+x2)/2,b=(y+y2)/2;
+  const d='M'+x+' '+y+' C'+m+' '+y+' '+m+' '+y2+' '+x2+' '+y2;
+  const chosen=a.s.has(i+1),color=chosen?'#da7014':paint[l],opacity=sel&&!chosen&&!a.v.has(u)&&!a.v.has(v)?.27:1;
+  const via=rec.w.filter(w=>w[3]===i+1).length;
+  const theta=Math.atan2(y2-y,(x2-x)/2)*180/Math.PI;
+  s+='<g tabindex="0" role="button" aria-label="连接 '+u+' 到 '+v+'" data-s="'+(i+1)+'" class="'+(chosen?'chosen':'')+'" opacity="'+opacity+'"><title>'+u+' → '+v+' · '+levels[l]+' · '+meters[dist]+'</title><path d="'+d+'" stroke="transparent" fill="none" stroke-width="19"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(chosen?4:2.6)+'" '+(l===2?'':'stroke-dasharray="6 4"')+'/>';
+  if(via)s+='<g transform="translate('+m+' '+b+')"><rect transform="rotate(45)" x="-10" y="-10" width="20" height="20" rx="4" fill="#8152ae" stroke="white" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="white" font-size="11">'+via+'</text></g>';
+  else s+='<path transform="translate('+m+' '+b+') rotate('+theta+')" d="M-4 -5 L5 0 -4 5" fill="none" stroke="'+color+'" stroke-width="2.4"/>';
+  s+='</g>'
+ });
+ rec.v.forEach((v,i)=>{
+  const x=X(i),y=Y(v[6]),on=a.v.has(i+1),c=ink[v[2]],t=v[4]===3?'首末':v[4]===1?'日首':v[4]===2?'日末':v[2]===1?'长停':v[2]===3?'GPS 复现':'短停';
+  s+='<g transform="translate('+x+' '+y+')" data-v="'+(i+1)+'" tabindex="0" role="button" aria-label="到访 '+(i+1)+' '+t+'" class="'+(on?'chosen':'')+'"><title>'+role[v[2]]+' · '+period(v[0],v[1])+'</title><circle r="21" fill="'+(on?'#f9dfb1':c+'18')+'"/><circle r="15" stroke="'+(on?'#fdad37':'#fff')+'" stroke-width="2" fill="'+c+'"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+(i+1)+'</text><text y="-26" text-anchor="middle" font-size="11.5" font-weight="600" fill="'+c+'">'+t+'</text><text y="34" fill="#385565" text-anchor="middle" font-size="12">'+time(v[0])+'</text></g>';
+ });
+ target.innerHTML=s+'</svg>';
+ $('chainLegend').innerHTML='<span>'+dot('#007466')+'长停</span><span>'+dot('#c06b10')+'短停</span><span style="color:#7748a4">◆ 途经数</span><span>同字母为同一区格</span>';
 }
 
-function svg(tag,attrs,parent=plot,label){
-  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
-  if(label!=null)n.textContent=label;
-  parent.append(n);return n;
+function clock(a){
+ const root=$('clock'),width=Math.max(260,root.clientWidth-24),left=92,d=(width-left-11)/96,x=b=>left+d*b;
+ let h='<svg viewBox="0 0 '+width+' 113" preserveAspectRatio="none" aria-label="全天状态和四种来源上报，点击刻度查看">';
+ let b=0;
+ for(const [e,k] of rec.a){h+='<rect x="'+x(b)+'" y="5" width="'+d*(e-b)+'" height="13" fill="'+axis[k]+'"><title>'+states[k]+' '+period(b,e)+'</title></rect>';b=e}
+ h+='<text x="0" y="16" fill="#466572" font-size="11">全天状态</text>';
+ for(let hour=0;hour<=24;hour+=width<470?6:3){
+  const pos=x(hour*4);
+  h+='<path d="M'+pos+' 20V90" stroke="#dfe9ed"/><text y="105" x="'+pos+'" font-size="11" text-anchor="'+(hour===24?'end':hour?'middle':'start')+'" fill="#5a717e">'+pad(hour)+':00</text>'
+ }
+ for(let k=0;k<4;k++){
+  const y=30+k*16;
+  h+='<circle cx="4" cy="'+y+'" r="3.5" fill="'+colors[k]+'"/><text font-weight="600" x="12" y="'+(y+4)+'" font-size="11" fill="'+colors[k]+'">'+src[k]+'</text><path d="M'+left+' '+y+'H'+x(96)+'" stroke="#e8eff0"/>'
+ }
+ const order=rec.o.map((o,i)=>i).sort((i,j)=>Number(a.o.has(i))-Number(a.o.has(j))||rec.o[i][4]-rec.o[j][4]);
+ for(const i of order){
+  const [bin,k,,,kept,n]=rec.o[i],on=a.o.has(i),y=30+k*16,w=on?Math.max(3,d*.85):Math.max(1.6,Math.min(5,d*.74));
+  h+='<rect data-o="'+i+'" x="'+(x(bin+.5)-w/2)+'" y="'+(y-(on?7:5))+'" rx="1" width="'+w+'" height="'+(on?14:10)+'" stroke="'+(on?'#23333c':'none')+'" opacity="'+(sel&&!on?.18:1)+'" fill="'+(kept?colors[k]:'#b8c6cd')+'"><title>'+src[k]+' · '+period(bin,bin+1)+' · '+n+' 条</title></rect>'
+ }
+ root.innerHTML=h+'</svg>';
+ $('timeLegend').innerHTML=states.map((t,i)=>i?'<span>'+dot(axis[i])+t+'</span>':'').join('');
+ $('hint').textContent='点击彩色刻度查看上报归属 · 浅灰刻度为已过滤 · 15 分钟一档';
+ root.querySelector('svg').onpointermove=e=>{
+  const x0=e.currentTarget.getBoundingClientRect(),b=Math.floor(((e.clientX-x0.left)*width/x0.width-left)/d);
+  if(b>=0&&b<96)$('hint').textContent=period(b,b+1)+' · '+states[rec.a.find(t=>t[0]>b)[1]]+'　'+src.map((k,n)=>k+' '+tally(rec.o,o=>o[0]===b&&o[1]===n?o[5]:0)).join('　')
+ }
 }
-function target(label,select,parent=plot){
-  const g=svg('g',{role:'button',tabindex:0,'aria-label':label},parent);
-  svg('title',{},g,label);
-  g.onclick=()=>{if(!ignoreClick)select()};
-  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
-  return g;
+function card(type,i,on,top,mid,bottom='',k=''){
+ return '<button class="card '+k+(on?' active':'')+'" data-'+type+'="'+i+'" aria-pressed="'+on+'"><div class="row">'+top+'</div><div class="row">'+mid+'</div>'+(bottom?'<div class="muted">'+bottom+'</div>':'')+'</button>'
 }
-// Search nearest free rectangle, including slots between earlier labels.
-// A nearest feasible corner lies on the anchor or an obstacle/viewport edge.
-function markerBox(x,y,width,height,w,h,rects){
-  const left=3,top=51,right=w-width-3,bottom=h-height-52;
-  const ax=Math.max(left,Math.min(right,x-width/2));
-  const ay=Math.max(top,Math.min(bottom,y-height/2));
-  const box=(u,v)=>({x:u,y:v,right:u+width,bottom:v+height});
-  const free=(u,v)=>!rects.some(p=>u<p.right+3&&u+width>p.x-3&&v<p.bottom+3&&v+height>p.y-3);
-  if(free(ax,ay))return box(ax,ay);
-  const xs=new Set([ax,left,right]), ys=new Set([ay,top,bottom]);
-  for(const p of rects){
-    xs.add(Math.floor(p.x-width-3)).add(Math.ceil(p.right+3));
-    ys.add(Math.floor(p.y-height-3)).add(Math.ceil(p.bottom+3));
-  }
-  let best,dist=Infinity;
-  for(const u of xs){
-    if(u<left||u>right||(u-ax)**2>=dist)continue;
-    for(const v of ys){
-      if(v<top||v>bottom)continue;
-      const d=(u-ax)**2+(v-ay)**2;
-      if(d<dist&&free(u,v)){dist=d;best=box(u,v)}
-    }
-  }
-  return best||box(ax,ay);
+function details(a,total,filtered){
+ let trips='',vis='',obs='';
+ const put=(id,html,msg)=>{$(id).innerHTML=html||'<div class="empty">'+msg+'</div>'};
+ const head=(id,t,n)=>$(id).innerHTML=t+'<b>'+num(n)+'</b>';
+ const trail=w=>wp[w[2]]||'途经';
+ for(let i=0;i<rec.s.length;i++){
+  const [u,v,l,dist,nom,gap]=rec.s[i];if(l<level)continue;
+  const points=rec.w.map((w,j)=>[w,j]).filter(([w])=>w[3]===i+1).sort((a,b)=>a[0][6]-b[0][6]);
+  trips+=card('s',i+1,a.s.has(i+1),'<b>'+u+' → '+v+'</b>'+tag(levels[l],'level'+l),'<span>'+meters[dist]+'</span><span>名义时差 '+(nom?'约 '+nom*15+' 分':'不足一档')+'</span>',(points.length?points.length+' 个途经点':'无途经点')+(gap===1?' · 会话与首个远点重叠':''));
+  for(const [w,j] of points)trips+=card('w',j+1,a.w.has(j+1),'<b>◆ '+w[6]+' · '+trail(w)+'</b>'+tag('WAYPOINT'),'<small>'+time(w[0])+' 档 · '+src[w[1]]+'</small>','','way');
+ }
+ for(let i=0;i<rec.v.length;i++){
+  const v=rec.v[i],n=tally(rec.o,o=>o[2]===i+1?o[5]:0);
+  vis+=card('v',i+1,a.v.has(i+1),'<b>'+dot(ink[v[2]])+(i+1)+' · '+role[v[2]]+'</b>'+tag(v[3]?'活动有支持':'未确认',v[3]?'':'pale'),
+    '<span>'+period(v[0],v[1])+'</span>'+tag(mono(v[6])+' 区格','r'+v[2]),
+    (flags[v[4]]?flags[v[4]]+' · ':'')+(station[v[5]]?station[v[5]]+' · ':'')+n+' 条上报 · '+(v[7]?'会话约 '+v[7]*15+' 分':'会话不足一档'));
+  rec.w.forEach((w,j)=>{if(!w[3]&&w[4]===i+1)vis+=card('w',j+1,a.w.has(j+1),'<b>◆ '+trail(w)+'</b>'+tag('WAYPOINT'),'<small>'+time(w[0])+' 档 · '+src[w[1]]+'</small>','','way')});
+ }
+ rec.w.forEach((w,j)=>{if(!w[3]&&!w[4])vis+=card('w',j+1,a.w.has(j+1),'<b>◆ '+trail(w)+'</b>'+tag('WAYPOINT'),'<small>'+time(w[0])+' 档 · '+src[w[1]]+'</small>','','way')});
+ rec.o.forEach(([bin,k,v,w,kept,n],i)=>{
+  if(sel&&only&&!a.o.has(i))return;
+  const trace=w?trail(rec.w[w-1])+(rec.w[w-1][3]?' · 段 '+rec.w[w-1][3]:''):v?'到访 '+v:'独立上报';
+  obs+=card('o',i,a.o.has(i),'<b>'+dot(colors[k])+src[k]+'</b>'+tag(kept?trace:'已过滤',kept?(w?'purple':''):'pale'),'<small>'+period(bin,bin+1)+'</small><strong>'+n+' 条</strong>');
+ });
+ head('tripHead','移动',tally(rec.s,s=>s[2]>=level));head('visitHead','到访',rec.v.length);
+ head('obsHead','上报',sel&&only?tally([...a.o],i=>rec.o[i][5]):total);
+ $('tripStats').textContent='空间 '+tally(rec.s,s=>s[2]>0)+' · 双端 '+tally(rec.s,s=>s[2]===2);
+ put('trips',trips,rec.s.length?'当前口径没有符合条件的连接。可切换至全部连接。':'当天只有一次到访，没有相邻连接。');
+ put('visits',vis,'当日没有到访。');put('events',obs,'当前选择没有直接归属的上报。');
 }
-function draw(){
-  if(!sample||!canvas.clientWidth)return;
-  if(!drag)tileLayer();
-  plot.replaceChildren();
-  const meters=40075017/Math.cosh((.5-center[1])*2*Math.PI)/world();
-  const base=10**Math.floor(Math.log10(68*meters));
-  const size=[5,2,1].map(x=>x*base).find(x=>x<=68*meters);
-  $('scale').style.width=(size/meters)+'px';
-  $('scale').textContent=size>=1000?size/1000+' km':size+' m';
-  const point=sample.nodes.map(xy), selected=current(), groups=new Map();
-  point.forEach((p,i)=>{
-    const key=sample.nodes[i].slice(0,2).join(',');
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(i);
-  });
-  $('hexToggle').hidden=!sample.hex;
-  $('hexToggle').setAttribute('aria-pressed',hexOn);
-  $('hexToggle').textContent=(hexOn?'隐藏':'显示')+' H3-'+(city.h3||'');
-  if(hexOn&&sample.hex){
-    for(const ix of groups.values()){
-      const ring=sample.hex[ix[0]];
-      if(!ring)continue;
-      const on=ix.some(i=>selected.includes(i));
-      const shape=svg('polygon',{points:ring.map(p=>xy(p).join(',')).join(' '),stroke:on?'#c56d15':'#09645c',fill:on?'#f39529':'#0a938b','fill-opacity':on?.26:.16,'stroke-width':on?2:1.6,'pointer-events':'none','data-cell':ix[0]});
-    }
-  }
-  const legs=sample.od.map((r,i)=>i).sort((a,b)=>Number(a===index)-Number(b===index));
-  for(const i of legs){
-    const [a,b,,,tier]=sample.od[i], [x,y]=point[a],[u,v]=point[b];
-    const active=kind==='od'&&index===i, dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
-    const line=active?'#ce5122':tier>0?'#116e78':'#52738b';
-    const label='相邻记录 '+(i+1)+' · '+title(a)+' → '+title(b)+' · '+legLabel(sample.od[i]);
-    const group=target(label,()=>{pause();kind='od';buildList();focusItem(i)});
-    const mx=(x+u)/2,my=(y+v)/2;
-    const bend=sample.od.some(r=>point[r[0]][0]===u&&point[r[0]][1]===v&&point[r[1]][0]===x&&point[r[1]][1]===y)?Math.min(35,len*.10):0;
-    const cx=mx-dy*bend/(len||1),cy=my+dx*bend/(len||1);
-    if(len<1){group.remove();continue}
-    const d='M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v;
-    svg('path',{d,stroke:'transparent','stroke-width':16,fill:'none'},group);
-    svg('path',{d,stroke:'white','stroke-width':active?7:5,fill:'none'},group);
-    svg('path',{d,stroke:line,'stroke-width':active?4:2.6,'stroke-dasharray':tier>0?'none':'5 4',fill:'none'},group);
-    if(len>54)svg('path',{d:'M-6 -5L6 0L-6 5Z',fill:line,transform:'translate('+(mx+cx)/2+' '+(my+cy)/2+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'},group);
-  }
-  // Only illustrate the observation order, without fitting a road or rail route.
-  const selectedLeg=kind==='od'?sample.od[index]:
-    sample.od.find(([i,j])=>i<index&&index<j&&sample.nodes[index][4]>=4);
-  if(selectedLeg){
-    const [a,b]=selectedLeg;
-    const path=point.slice(a,b+1).filter((_,k)=>k===0||k===b-a||sample.nodes[a+k][4]>=4);
-    if(path.length>2){
-      const d='M'+path.map(([x,y])=>x+' '+y).join(' L');
-      svg('path',{d,stroke:'#fff','stroke-width':4,fill:'none','pointer-events':'none'});
-      svg('path',{d,stroke:'#5271a3','stroke-width':2.5,'stroke-dasharray':'1 6','stroke-linecap':'round',fill:'none','pointer-events':'none'});
-    }
-  }
-  // Group identical stored coordinates, never distinct coordinates rounded at a zoom level.
-  // Place repeated visits first. A leader preserves the exact anchor when labels collide.
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  const rects=[{x:w-51,y:h/2-66,right:w,bottom:h/2+66}];
-  const status=$('tileStatus');
-  if(status.textContent)rects.push({x:status.offsetLeft,y:status.offsetTop,
-    right:status.offsetLeft+status.offsetWidth,bottom:status.offsetTop+status.offsetHeight});
-  const ordered=[...groups.values()].sort((a,b)=>b.length-a.length);
-  const compact=w<520;
-  const candidates=[];
-  for(const ids of ordered){
-    const [x,y]=point[ids[0]], count=ids.length;
-    if(x<0||x>w||y<0||y>h)continue;
-    const step=compact?28:32;
-    const cols=Math.min(count,Math.max(1,Math.floor((w-64)/step)));
-    const width=step*cols,height=step*Math.ceil(count/cols);
-    const box=markerBox(x,y,width,height,w,h,rects);
-    rects.push(box);
-    candidates.push({ids,box,step,cols,width,height});
-    const ax=box.x+width/2,ay=box.y+height/2;
-    if(Math.hypot(x-ax,y-ay)>4){
-      svg('line',{x1:x,y1:y,x2:ax,y2:ay,stroke:'#44605e','stroke-width':1.5,'pointer-events':'none'});
-      svg('circle',{cx:x,cy:y,r:3,fill:'#44605e','pointer-events':'none'});
-    }
-  }
-  const active=c=>c.ids.some(i=>selected.includes(i));
-  candidates.sort((a,b)=>Number(active(a))-Number(active(b)));
-  for(const entry of candidates){
-    const {ids,box,step,cols,width,height}=entry;
-    const capsule=ids.length>1;
-    const parent=svg('g',{class:capsule?'capsule':'marker',transform:'translate('+box.x+' '+box.y+')'});
-    if(capsule)svg('rect',{width,height,rx:step/2,fill:'#163437',stroke:'white','stroke-width':2},parent);
-    ids.forEach((i,k)=>{
-      const n=sample.nodes[i],role=n[4],on=selected.includes(i);
-      const label=pad(i+1)+' '+title(i)+' · '+roles[role]+' · '+span(n[2],n[3]);
-      const group=target(label,()=>{
-        pause();if(kind!=='nodes'){kind='nodes';buildList()}focusItem(i);
-      },parent);
-      group.dataset.node=i;
-      group.setAttribute('aria-pressed',String(on));
-      group.setAttribute('transform','translate('+((k%cols+.5)*step)+' '+((Math.floor(k/cols)+.5)*step)+')');
-      const color=on?'#ce5122':role===4?'#5647ab':role===5?'#1769a5':'#006b63';
-      const r=step/2-(capsule?2:1);
-      svg('rect',{width:step,height:step,x:-step/2,y:-step/2,fill:'transparent'},group);
-      if(on&&!capsule)svg('circle',{r:r+5,fill:color,opacity:.18},group);
-      const marker={fill:color,stroke:capsule&&!on?'#163437':'white','stroke-width':on?2.5:1.8};
-      if(role===4)svg('rect',{x:-r,y:-r,width:2*r,height:2*r,rx:5,...marker},group);
-      else if(role===5)svg('path',{d:'M0 -'+(r+1)+' L'+(r+1)+' 0 L0 '+(r+1)+' L-'+(r+1)+' 0 Z',...marker},group);
-      else svg('circle',{r,...marker},group);
-      svg('text',{y:4,fill:'white','font-size':compact?10:12,'font-weight':700,'text-anchor':'middle'},group,pad(i+1));
-    });
-    const here=ids.find(i=>selected.includes(i));
-    const place=here===undefined?null:sample.nodes[here][7];
-    if(place){
-      const name=place.length>16?place.slice(0,15)+'…':place;
-      const tw=name.length*12+22;
-      const tx=Math.max(4,Math.min(w-tw-4,box.x+(width-tw)/2));
-      const ty=[box.bottom+6,box.y-31].find(t=>t>=50&&t+25<h-45&&
-        !rects.some(p=>p.right+2>tx&&p.x-2<tx+tw&&p.bottom+2>t&&p.y-2<t+25));
-      if(ty!==undefined){
-        const tag=svg('g',{'pointer-events':'none'});
-        svg('rect',{x:tx,y:ty,width:tw,height:25,rx:7,fill:'#163437'},tag);
-        svg('text',{x:tx+tw/2,y:ty+17,fill:'white','font-size':12,'text-anchor':'middle'},tag,name);
-        rects.push({x:tx,y:ty,right:tx+tw,bottom:ty+25});
-      }
-    }
-  }
+function mapDraw(){
+ const m=cityMap,root=$('mapView'),hi=m.hexes[0][1];
+ $('mapTitle').textContent=city.name+'组 · 到访分布';$('mapCaption').textContent='全组 500 个设备日';
+ let svg='<svg viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet" aria-label="全组网格到访频数"><rect x="-100" y="-100" width="1200" height="980" fill="#eef3f3"/>';
+ const line=q=>'M'+q.map(x=>x.join(' ')).join('L');
+ for(const i of [3,2,1,0]){
+  if(!m.layers[i].length)continue;
+  svg+='<path d="'+m.layers[i].map(p=>line(p)+(i?'':'Z')).join('')+'" stroke="'+['none','#ccd5d7','#d9e1e2','#fff'][i]+'" stroke-width="'+[0,3,2,1.8][i]+'" fill="'+(i?'none':'#c7dce6')+'"/>';
+ }
+ m.hexes.forEach(([[x,y],n,ring],i)=>{
+  const f=(n-10)/Math.max(1,hi-10),c=f>.75?'#00594f':f>.44?'#048678':f>.21?'#26a58e':f>.07?'#5ab89f':'#89cfb6';
+  svg+='<polygon data-tile="'+i+'" tabindex="0" role="button" aria-label="'+n+' 台" points="'+ring.map(q=>q.join(',')).join(' ')+'" fill="'+c+'" fill-opacity=".91"><title>'+n+' 台设备在此格有到访</title></polygon>'
+ });
+ m.hexes.slice(0,4).forEach(([[x,y],n,ring])=>{const size=Math.abs(ring[0][0]-x)+Math.abs(ring[0][1]-y);if(size>21)svg+='<text pointer-events="none" x="'+x+'" y="'+(y+8)+'" font-size="24" font-weight="650" text-anchor="middle" fill="'+(n>(10+hi)*.5?'white':'#113f42')+'">'+n+'</text>'});
+ root.innerHTML=svg+'</svg>';
+ const el=root.firstChild,tip=$('mapTip');
+ let z=1,cx=500,cy=390,start=null;
+ const update=()=>{const w=1000/z,h=780/z;cx=Math.min(1000-w/2,Math.max(w/2,cx));cy=Math.min(780-h/2,Math.max(h/2,cy));el.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))};
+ const zoom=k=>{z=Math.max(1,Math.min(8,k));update()};
+ const desc=i=>{if(i!==undefined)tip.textContent='本格 '+m.hexes[i][1]+' 台 · 每台只计一次'};
+ $('plus').onclick=()=>zoom(z*1.5);$('minus').onclick=()=>zoom(z/1.5);$('fit').onclick=()=>zoom(1);
+ el.onpointerdown=e=>{const pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const mat=el.getScreenCTM().inverse();start=[pt.matrixTransform(mat),mat,cx,cy];desc(e.target.dataset.tile);el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{if(!start){desc(e.target.dataset.tile);return}const pt=el.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(start[1]);cx=start[2]-p.x+start[0].x;cy=start[3]-p.y+start[0].y;update()};
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>{start=null};
+ el.onfocusin=e=>desc(e.target.dataset.tile);
+ el.onwheel=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();zoom(z*(e.deltaY<0?1.25:.8))};
+ tip.textContent='全组分布 · 与单日样本分开显示';
+ $('mapLegend').innerHTML='<span>H3-6　10 <i></i> '+hi+' 台</span><a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>';
 }
-function zoomBy(change,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
-  const prev=world();
-  zoom=Math.min(18,Math.max(2,zoom+change));
-  const ratio=1/prev-1/world();
-  center=[center[0]+(x-canvas.clientWidth/2)*ratio,center[1]+(y-canvas.clientHeight/2)*ratio];
-  draw();
+function overview(show){
+ $('summary').hidden=!show;$('explorer').hidden=show;$('overview').classList.toggle('on',show);$('explore').classList.toggle('on',!show);
+ if(!show){if(geoLocal)geoLocal.fit();if(rec)redraw();return}
+ let tr=(name,n,s)=>'<tr><td>'+name+'</td>'+[n,s.visits,s.waypoints,s.links,s.spatial,s.activity,s.noOD].map(x=>'<td>'+num(x)+'</td>').join('')+'</tr>';
+ $('summary').innerHTML='<h1>十城 · 5,000 个真实设备日</h1><p>大湾区内地九市 2024-12-24 · 上海 2026-05-01 至 05-14。点击城市进入样本。各组等额抽样，仅用于查看重建结果。</p><section><table><thead><tr>'+['城市','设备日','到访','途经点','全部连接','空间 OD','双端活动','无空间 OD 的设备日'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+meta.cities.map(c=>tr('<button data-city="'+c.id+'">'+c.name+' ↗</button>',c.count,c.stats)).join('')+'</tbody><tfoot>'+tr('合计',5000,meta.stats)+'</tfoot></table></section><p>样本含 '+num(meta.stats.reports)+' 条上报。空间 OD 和双端活动属于全部连接的子集，二者有重叠。无空间 OD 的设备日仍保留在分母中。</p>';
 }
-$('plus').onclick=()=>zoomBy(1);
-$('minus').onclick=()=>zoomBy(-1);
-$('fit').onclick=fit;
-$('hexToggle').onclick=()=>{hexOn=!hexOn;draw()};
-$('tileToggle').onclick=()=>{showTiles=!showTiles;draw()};
-canvas.onkeydown=e=>{if(e.key==='+'||e.key==='=')zoomBy(1);if(e.key==='-')zoomBy(-1)};
-canvas.onwheel=e=>{
-  e.preventDefault();const r=canvas.getBoundingClientRect();
-  zoomBy(Math.sign(-e.deltaY),e.clientX-r.left,e.clientY-r.top);
-};
-canvas.onpointerdown=e=>{
-  if(!e.isPrimary)return;
-  ignoreClick=false;drag={x:e.clientX,y:e.clientY,center,id:e.pointerId};
-};
-canvas.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!ignoreClick&&Math.hypot(dx,dy)<5)return;
-  canvas.setPointerCapture(e.pointerId);ignoreClick=true;
-  center=[drag.center[0]-dx/world(),drag.center[1]-dy/world()];
-  $('tiles').style.transform='translate('+dx+'px,'+dy+'px)';draw();
-};
-window.onpointerup=window.onpointercancel=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  drag=null;
-  if(ignoreClick){$('tiles').style.transform='';draw()}
-};
-new ResizeObserver(()=>{if(sample&&canvas.clientWidth)fit()}).observe(canvas);
-start().catch(error);
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-index],[data-city],[data-level],[data-v],[data-s],[data-o],[data-w]');
+ if(!el)return;
+ const d=el.dataset;
+ if(d.city){overview(false);loadCity(d.city);return}
+ if(d.index!==undefined){pick(+d.index);return}
+ if(d.level!==undefined){level=+d.level;sel=null;redraw();return}
+ for(const k of ['v','w','o','s'])if(d[k]!==undefined){select(k,+d[k]);break}
+});
+$('help').onclick=()=>$('guide').showModal();
+$('overview').onclick=()=>{if(meta)overview(true)};
+$('explore').onclick=()=>overview(false);
+$('filter').onchange=$('day').onchange=$('query').oninput=()=>filter(ix);
+$('reset').onclick=()=>{$('query').value='';$('filter').value='all';$('day').selectedIndex=0;filter(city.example-1)};
+$('prev').onclick=()=>pick(shown[shown.indexOf(ix)-1]);
+$('next').onclick=()=>pick(shown[shown.indexOf(ix)+1]);
+$('shuffle').onclick=()=>{const j=shown.indexOf(ix);pick(shown[(j+1+Math.floor(Math.random()*Math.max(1,shown.length-1)))%shown.length])};
+$('clear').onclick=()=>{sel=null;redraw()};
+$('only').onclick=()=>{only=!only;redraw(true)};
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='已复制'}catch{$('share').textContent='请复制地址栏'}setTimeout(()=>$('share').textContent='复制链接',1800)};
+document.addEventListener('keydown',e=>{
+ if($('guide').open||!rec||$('explorer').hidden||['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='Escape')$('clear').click();
+ if(e.key==='ArrowLeft')$('prev').click();
+ if(e.key==='ArrowRight')$('next').click();
+ if(['Enter',' '].includes(e.key)&&e.target.matches('g[tabindex]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+let timer;
+window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(rec&&!$('explorer').hidden){chain(active());clock(active());reveal($('list'),$('list').querySelector('.active'))}},100)});
+(async()=>{
+ meta=await get('data/manifest.json');
+ const q=new URLSearchParams(location.search),arg=(q.get('sample')||'').toUpperCase(),id=(q.get('city')||arg.split('-')[0]||'gz').toLowerCase();
+ if(location.protocol==='file:')$('share').hidden=true;
+ if(geoLocal||window.packed){$('homeLink').removeAttribute('href');$('homeLink').removeAttribute('title')}
+ await loadCity(id,Number(arg.split('-').pop())-1);
+})().catch(error);
