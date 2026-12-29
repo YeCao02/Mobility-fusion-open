@@ -28,7 +28,7 @@ The sample includes one day per device, drawn from randomly selected partitions.
 
 Toggle **原报** to show or hide all reports. Each dot sits at the centre of the report’s own H3-10 cell. Equal colour sectors identify co-located sources. A hollow dot means that every displayed report in that cell was filtered. Select a dot to inspect the reports and their timings.
 
-Green lines show OD links. Select **只看 OD** to hide other connections. The movement details indicate which OD links have activity evidence at both endpoints.
+The default **空间** layer shows the same OD links as the local research reader. Switch on **活动** to highlight links with confirmed activities at both ends in green. Use **全段** to inspect the full sequence of adjacent visits. Each OD link counts once.
 
 Each selection displays one real device-day. Numbered markers show visits in time order. Purple diamonds indicate waypoints. Arrows connect the recorded endpoints through assigned waypoints in sequence. The precise route between observations remains unknown. Select a marker to inspect its H3 resolution 10 cell, minute-level timeline and linked reports.
 

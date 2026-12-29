@@ -5,10 +5,10 @@
 <title>Mobility Fusion · 十城轨迹浏览</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./vendor/leaflet.css">
-<link rel="stylesheet" href="./viewer.css?v=133h3">
+<link rel="stylesheet" href="./viewer.css?v=133h4">
 <script src="./vendor/leaflet.js" defer></script>
-<script src="./track.js?v=133h3" defer></script>
-<script src="./viewer.js?v=133h3" defer></script>
+<script src="./track.js?v=133h4" defer></script>
+<script src="./viewer.js?v=133h4" defer></script>
 </head>
 <body>
 <header>
@@ -38,10 +38,10 @@
 <div class="plots">
 <section id="mapBox"><div class="sectionTitle">
 <div class="actions mode"><h2>日内活动轨迹</h2><button id="rawToggle" aria-pressed="true" title="切换所有原报散点">原报</button><button id="pathToggle" aria-pressed="true" title="关闭后只看原始散点">还原轨迹</button><button id="grid" aria-pressed="true">⬡ H3-10</button><button id="wayToggle" aria-pressed="true">◆ 途经点</button></div>
-<div class="actions" id="levels"><button data-level="0" class="active">全部连接</button><button data-level="1" title="默认研究接口的 OD">只看 OD</button><button id="fullMap">全屏</button></div></div>
+<div class="actions" id="levels"><button data-layer="chain" title="显示所有相邻连接，包括未计入 OD 的段">全段</button><button data-layer="spatial" aria-pressed="true" title="显示本机研究接口中的 OD">空间</button><button data-layer="activity" title="突出显示 OD 中两端活动均已确认的部分">活动</button><button id="fullMap">全屏</button></div></div>
 <div id="rawBar"><div id="sourceControls" role="group" aria-label="按原报来源显示或隐藏"></div><small id="rawStats"></small></div>
 <div id="map"><div id="mapView"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="fitTrack" title="聚焦还原轨迹" aria-label="聚焦还原轨迹">轨迹</button><button id="fit" aria-label="查看全部原报范围" title="查看全部原报范围">全图</button></div><span id="mapTip"></span><span id="coverage"></span><div id="reportTip" hidden></div></div>
-<div class="legend" id="mapLegend"><span><i class="dot" style="background:#007466"></i>长停</span><span><i class="dot" style="background:#c06b10"></i>短停</span><span><i class="dot" style="background:#3f66bf"></i>GPS 复现</span><span style="color:#7f48ae">◆ 途经点</span><span><i class="line both"></i>OD</span><span id="auxLegend"><i class="line adjacent"></i>其他连接（不计 OD）</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></div></section>
+<div class="legend" id="mapLegend"><span><i class="dot" style="background:#007466"></i>长停</span><span><i class="dot" style="background:#c06b10"></i>短停</span><span><i class="dot" style="background:#3f66bf"></i>GPS 复现</span><span style="color:#7f48ae">◆ 途经点</span><span id="chainLegend" hidden><i class="line adjacent"></i>顺序段</span><span id="spatialLegend"><i class="line spatial"></i>OD</span><span id="activityLegend" hidden><i class="line both"></i>其中两端已确认</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></div></section>
 </div>
 <section class="time"><div class="sectionTitle"><h2>日内时间轴</h2><div id="timeLegend" class="legend"></div></div><div id="clock"></div><div id="hint"></div></section>
 <div id="selection"><span id="info" aria-live="polite"></span><button id="clear">取消高亮 ×</button></div>
@@ -63,7 +63,7 @@
 <p>圆点编号按到访顺序排列，菱形是途经线索。点选到访可放大查看 H3-10 格界，并高亮对应时刻和上报。重叠编号用细引线指回原位置。点击“全图”可回到全天范围。</p>
 <p>地图只展示所选设备日。线段按原段的起终点和已归属的途经点顺序连接，箭头指向下一处。折线只表示观测顺序，无法推断实际经过的道路。场所名来自关联场景，可能存在误差。</p>
 <h3>怎样读一段移动</h3>
-<p>绿色实线表示研究接口采用的 OD。灰色虚线连接其余相邻到访，便于核对短距离或证据不足的移动。选择“只看 OD”可以隐藏灰线。移动卡片中的“两端已确认”表示该 OD 两端都有活动证据，每条 OD 只计一次。</p>
+<p>“空间”显示本地研究接口的 OD。打开“活动”，其中两端都有活动证据的 OD 会以绿线突出。打开“全段”，灰虚线补充其余相邻连接，便于核对完整顺序。每段只画一次，开关不改变计算结果。</p>
 <h3>时间轴与上报</h3>
 <p>上方色带是日轴状态，下方四行按来源显示起报。彩色刻度表示已保留，浅灰刻度表示已过滤。上报和节点边界按所在分钟显示，同一分钟的多个事件仍可在列表中分辨。名义时差来自起终点边界，实际路耗未知。</p>
 <p>可用方向键切换样本，按 Esc 清除选择。城市列表中的小色条展示全天状态。</p>

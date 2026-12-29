@@ -109,6 +109,7 @@ const track=(()=>{
   $('rawToggle').setAttribute('aria-pressed',showRaw);
   $('pathToggle').setAttribute('aria-pressed',showPath);
   $('wayToggle').disabled=!showPath;
+  for(const b of all('[data-layer]'))b.disabled=!showPath;
   for(const b of all('[data-source]')){
    const k=+b.dataset.source;
    b.setAttribute('aria-pressed',enabled(k));b.querySelector('b').textContent=num(counts[k]);b.disabled=counts[k]===0;
@@ -233,13 +234,13 @@ const track=(()=>{
     gridSvg+='<polygon points="'+path(ring)+'" fill="'+color+'" fill-opacity="'+(on?.16:.085)+'" stroke="'+color+'" stroke-width="'+(on?2:1.1)+'" stroke-opacity=".7"/>';
    }
   }
-  const segs=rec.s.map(([u,v,t],j)=>({u,v,t,j,sel:a.s.has(j+1)})).filter(b=>b.t>=level).sort((x,y)=>Number(x.sel)-Number(y.sel));
+  const segs=rec.s.map(([u,v,t],j)=>({u,v,t,j,sel:a.s.has(j+1)})).filter(b=>edgeStyle(b.t)>=0).sort((x,y)=>Number(x.sel)-Number(y.sel));
   if(showPath)for(const {u,v,t,j,sel:on} of segs){
    const wpIds=rec.w.map((w,i)=>[w,i]).filter(([w])=>w[3]===j+1).sort((p,q)=>p[0][6]-q[0][6]);
    const track=[vis[u-1],...wpIds.map(p=>via[p[1]]),vis[v-1]].map(proj);
-   const color=on?accent:paint[t],width=on?4.7:t?3.4:2.5;
+   const style=edgeStyle(t),color=on?accent:paint[style],width=on?4.7:style===2?4:style?2.7:2.3;
    const d=path(track);
-   lines+='<g class="edge" data-s="'+(j+1)+'" opacity="'+(focus&&!on&&!a.v.has(u)&&!a.v.has(v)?.3:1)+'"><title>'+u+' → '+v+' · '+levels[t]+' · '+meters[rec.s[j][3]]+'</title><polyline points="'+d+'" stroke="transparent" stroke-width="14"/><polyline points="'+d+'" stroke="#fff" stroke-width="'+(width+2.1)+'"/><polyline points="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+(t===0?'4 6':'none')+'"/>';
+   lines+='<g class="edge" data-s="'+(j+1)+'" opacity="'+(focus&&!on&&!a.v.has(u)&&!a.v.has(v)?.3:1)+'"><title>'+u+' → '+v+' · '+levels[t]+' · '+meters[rec.s[j][3]]+'</title><polyline points="'+d+'" stroke="transparent" stroke-width="14"/><polyline points="'+d+'" stroke="#fff" stroke-width="'+(width+2.1)+'"/><polyline points="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+(style===2?'none':style?'7 5':'3 5')+'"/>';
    for(let i=1;i<track.length;i++){
     const p=track[i-1],q=track[i],u=q.x-p.x,v=q.y-p.y;
     if(Math.hypot(u,v)<44)continue;
