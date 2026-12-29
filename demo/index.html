@@ -5,10 +5,10 @@
 <title>Mobility Fusion · 十城轨迹浏览</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./vendor/leaflet.css">
-<link rel="stylesheet" href="./viewer.css?v=133h2">
+<link rel="stylesheet" href="./viewer.css?v=133h3">
 <script src="./vendor/leaflet.js" defer></script>
-<script src="./track.js?v=133h2" defer></script>
-<script src="./viewer.js?v=133h2" defer></script>
+<script src="./track.js?v=133h3" defer></script>
+<script src="./viewer.js?v=133h3" defer></script>
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
 <div class="sideTop">
 <div class="row"><strong>样本城市</strong><small>每城 500 个设备日</small></div>
 <div id="cities"></div>
-<div class="filters"><select id="filter" aria-label="筛选样本"><option value="all">全部样本</option><option value="od">有空间 OD</option><option value="activity">有双端活动</option><option value="metro">有轨道途经</option><option value="solo">无空间 OD</option></select><select id="day" aria-label="日期"></select></div>
+<div class="filters"><select id="filter" aria-label="筛选样本"><option value="all">全部样本</option><option value="all4">四源齐全</option><option value="od">有 OD</option><option value="activity">有两端确认的 OD</option><option value="metro">有轨道途经</option><option value="solo">无 OD</option></select><select id="day" aria-label="日期"></select></div>
 <div class="row"><input type="search" id="query" placeholder="搜索样本编号" maxlength="9" aria-label="搜索样本编号"><button id="shuffle" title="筛选结果中随机选一天">随机</button></div>
 <div class="row sub"><span id="match"></span><button id="reset">重置筛选</button></div>
 </div>
@@ -37,10 +37,11 @@
 <div id="detail">
 <div class="plots">
 <section id="mapBox"><div class="sectionTitle">
-<div class="actions"><h2>日内活动轨迹</h2><button id="grid" aria-pressed="true">⬡ H3-10</button><button id="wayToggle" aria-pressed="true">◆ 途经点</button></div>
-<div class="actions" id="levels"><button data-level="0" class="active">全部连接</button><button data-level="1">空间 OD</button><button data-level="2">双端活动</button><button id="fullMap">全屏</button></div></div>
-<div id="map"><div id="mapView"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="fit" aria-label="回到全图">全图</button></div><span id="mapTip"></span><span id="coverage"></span></div>
-<div class="legend" id="mapLegend"><span><i class="dot" style="background:#007466"></i>长停</span><span><i class="dot" style="background:#c06b10"></i>短停</span><span><i class="dot" style="background:#3f66bf"></i>GPS 复现</span><span style="color:#7f48ae">◆ 途经点</span><span><i class="line adjacent"></i>仅相邻</span><span><i class="line spatial"></i>空间 OD</span><span><i class="line both"></i>双端活动</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></div></section>
+<div class="actions mode"><h2>日内活动轨迹</h2><button id="rawToggle" aria-pressed="true" title="切换所有原报散点">原报</button><button id="pathToggle" aria-pressed="true" title="关闭后只看原始散点">还原轨迹</button><button id="grid" aria-pressed="true">⬡ H3-10</button><button id="wayToggle" aria-pressed="true">◆ 途经点</button></div>
+<div class="actions" id="levels"><button data-level="0" class="active">全部连接</button><button data-level="1" title="默认研究接口的 OD">只看 OD</button><button id="fullMap">全屏</button></div></div>
+<div id="rawBar"><div id="sourceControls" role="group" aria-label="按原报来源显示或隐藏"></div><small id="rawStats"></small></div>
+<div id="map"><div id="mapView"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="fitTrack" title="聚焦还原轨迹" aria-label="聚焦还原轨迹">轨迹</button><button id="fit" aria-label="查看全部原报范围" title="查看全部原报范围">全图</button></div><span id="mapTip"></span><span id="coverage"></span><div id="reportTip" hidden></div></div>
+<div class="legend" id="mapLegend"><span><i class="dot" style="background:#007466"></i>长停</span><span><i class="dot" style="background:#c06b10"></i>短停</span><span><i class="dot" style="background:#3f66bf"></i>GPS 复现</span><span style="color:#7f48ae">◆ 途经点</span><span><i class="line both"></i>OD</span><span id="auxLegend"><i class="line adjacent"></i>其他连接（不计 OD）</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></div></section>
 </div>
 <section class="time"><div class="sectionTitle"><h2>日内时间轴</h2><div id="timeLegend" class="legend"></div></div><div id="clock"></div><div id="hint"></div></section>
 <div id="selection"><span id="info" aria-live="polite"></span><button id="clear">取消高亮 ×</button></div>
@@ -56,11 +57,13 @@
 <dialog id="guide"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
 <h2>如何读图</h2>
 <p>每座城市有 500 个真实设备日。大湾区按当天首个到访节点所在城市归组，上海取自 5 月 1–14 日。编号仅在本次样本内使用。</p>
+<h3>先看散点，再看还原结果</h3>
+<p>关闭“还原轨迹”只看四源原报，重新开启即可对照。点地图右侧“轨迹”可聚焦到访和途经点，“全图”包含偏远原报。点“原报”统一开关，点来源名单独筛选。每个圆点位于原报自己的 H3-10 格心，同格多源用等分色块表示，空心表示本格所显示的上报全部被过滤。悬停看条数和时段，点选散点可核对同格上报。来源筛选仅改变散点图层。</p>
 <h3>从一个地点开始</h3>
 <p>圆点编号按到访顺序排列，菱形是途经线索。点选到访可放大查看 H3-10 格界，并高亮对应时刻和上报。重叠编号用细引线指回原位置。点击“全图”可回到全天范围。</p>
 <p>地图只展示所选设备日。线段按原段的起终点和已归属的途经点顺序连接，箭头指向下一处。折线只表示观测顺序，无法推断实际经过的道路。场所名来自关联场景，可能存在误差。</p>
 <h3>怎样读一段移动</h3>
-<p>全部连接包含近距和待核段。空间 OD 标明通过运动检查的位移，双端活动是其中两端都有活动支持的部分。切换口径只筛选线段，节点和观测始终保留。无空间 OD 仍可能有到访或移动。</p>
+<p>绿色实线表示研究接口采用的 OD。灰色虚线连接其余相邻到访，便于核对短距离或证据不足的移动。选择“只看 OD”可以隐藏灰线。移动卡片中的“两端已确认”表示该 OD 两端都有活动证据，每条 OD 只计一次。</p>
 <h3>时间轴与上报</h3>
 <p>上方色带是日轴状态，下方四行按来源显示起报。彩色刻度表示已保留，浅灰刻度表示已过滤。上报和节点边界按所在分钟显示，同一分钟的多个事件仍可在列表中分辨。名义时差来自起终点边界，实际路耗未知。</p>
 <p>可用方向键切换样本，按 Esc 清除选择。城市列表中的小色条展示全天状态。</p>
