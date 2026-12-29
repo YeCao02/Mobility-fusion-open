@@ -53,7 +53,7 @@ section{background:white;border:1px solid var(--edge);border-radius:13px;min-wid
 #wayToggle[aria-pressed=true]{background:#f5effa;color:#76459f;border-color:#e2d0f0}
 #mapLegend a{margin-left:auto}
 #mapLegend .line.adjacent{border-top:2px dashed #94a6b2}
-#mapLegend .line.spatial{border-top:2px dashed #4671dd}
+#mapLegend [hidden]{display:none}
 #mapLegend .line.both{border-top:3px solid #007366}
 #mapTip:empty,#coverage:empty{display:none}
 #coverage{position:absolute;left:15px;top:14px;font-size:12px;background:#fff;color:#774711}
@@ -62,7 +62,7 @@ section{background:white;border:1px solid var(--edge);border-radius:13px;min-wid
 .poi{display:block;color:#694589;font-size:13px;padding:2px 0}
 .zoom{position:absolute;z-index:500;right:10px;top:10px;display:grid;gap:4px}
 .zoom button{font-size:16px;font-weight:650;padding:3px;width:34px;height:32px;box-shadow:0 1px 5px #24333b16}
-#fit{font-size:11px}
+#fit,#fitTrack{font-size:11px}
 #mapTip{background:#ffffffee;border:1px solid #c9dadd;position:absolute;right:10px;bottom:10px;font-size:11px;border-radius:6px;padding:4px 8px;pointer-events:none;z-index:500}
 #mapLegend{font-size:12px;gap:17px}
 .time{margin-top:12px;padding-bottom:7px}.time .sectionTitle{padding-bottom:5px;min-height:40px}
@@ -99,3 +99,35 @@ th:first-child,td:first-child{text-align:left}th,tfoot{background:#e0f1eb;color:
 @media(max-width:930px){#map{height:390px}.sub{display:flex;grid-column:1/-1;margin:0 0 -3px}}
 @media(max-width:720px){#map{height:clamp(316px,43vh,490px)}#mapBox .sectionTitle{gap:8px}#mapBox .actions{justify-content:space-between;flex:1 1 100%;gap:5px}#mapBox .actions button{font-size:12px;padding:4px 7px}#mapLegend{font-size:10.5px;gap:5px 10px;padding:6px 9px}#mapLegend a{font-size:10px}#mapTip{font-size:10px;bottom:8px}#map .leaflet-control-scale{max-width:66px;overflow:hidden}.sideTop{gap:5px}.headline .actions{gap:3px}}
 #homeLink{color:inherit;text-decoration:none}#homeLink:hover{color:#00665e}
+
+#mapBox .sectionTitle{flex-wrap:wrap}
+#rawBar,#sourceControls,#sourceControls button{display:flex;align-items:center}
+#rawBar{gap:8px 16px;justify-content:space-between;flex-wrap:wrap;padding:0 14px 10px}
+#sourceControls{gap:6px;flex-wrap:wrap}
+#sourceControls button{font-size:12px;padding:3px 8px;gap:5px;border-radius:6px}
+#sourceControls button i{width:9px;height:9px;border-radius:50%;background:var(--source)}
+#sourceControls button b{font-weight:600}
+#sourceControls button[aria-pressed=true]{color:#24424b;border-color:color-mix(in srgb,var(--source) 25%,white);background:color-mix(in srgb,var(--source) 5%,white);font-weight:500}
+#sourceControls button[aria-pressed=true] b{color:var(--source)}
+#sourceControls button[aria-pressed=false]{color:#879aa2;background:white}
+#sourceControls button[aria-pressed=false] i{border:1px solid var(--source);background:white}
+#sourceControls button:disabled{opacity:.55}
+#rawToggle::before,#pathToggle::before{content:"";display:inline-block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%;margin-right:5px}
+#rawToggle[aria-pressed=true]::before,#pathToggle[aria-pressed=true]::before{background:currentColor}
+#rawStats{color:#506975;font-size:12px}
+.report{pointer-events:all;cursor:pointer;outline:0}
+.report:hover circle:first-child,.report:focus-visible circle:first-child{stroke:#ec8b2d;stroke-width:2.5}
+#reportTip{pointer-events:none;position:absolute;z-index:520;max-width:min(290px,94%);background:#fffffffa;border-radius:9px;border:1px solid #cfdddf;box-shadow:0 3px 16px #18394720;font-size:12px;padding:8px 11px;color:#16323c}
+#reportTip div{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0}
+#reportTip .dot{margin-right:4px}
+#reportTip small{font-size:11px}
+@media(max-width:1150px){#rawBar{padding:0 10px 8px}#sourceControls button{padding:3px 6px}#mapBox .actions{gap:5px}#mapBox .sectionTitle button{padding:4px 7px}}
+@media(max-width:720px){
+#mapBox .mode h2{flex-basis:100%;font-size:15px}
+#mapBox .mode{flex-wrap:wrap}
+#mapBox .actions button{padding:3px 6px}
+#sourceControls{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#sourceControls button{font-size:11.5px;justify-content:flex-start}
+#sourceControls b{margin-left:auto}
+#rawBar{gap:6px}#rawStats{font-size:11px}
+}

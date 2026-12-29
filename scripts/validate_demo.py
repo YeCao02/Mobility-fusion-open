@@ -36,7 +36,7 @@ def verify_maps():
 
 def verify_day(x, geo, key):
     require(set(x) == {"d", "a", "v", "s", "o", "w"} and type(x["d"]) is int, key)
-    for name, width in dict(v=9, s=6, a=2, o=6, w=9).items():
+    for name, width in dict(v=9, s=6, a=2, o=7, w=9).items():
         n = 8 if name in ("v", "w") else width
         for row in x[name]:
             require(len(row) == width and all(type(i) is int for i in row[:n]), key)
@@ -49,7 +49,7 @@ def verify_day(x, geo, key):
         for p in [pt] + ring:
             require(len(p) == 2 and 20 < p[0] < 33 and 110 < p[1] < 124, key)
             require(math.dist(p, pt) < 0.002, key)
-    cells = {r[6] for r in x["v"]} | {r[7] for r in x["w"]}
+    cells = {r[6] for r in x["v"]} | {r[7] for r in x["w"]} | {r[6] for r in x["o"]}
     require(cells == set(range(1, len(geo)+1)), key)
     nv, ns, nw = map(lambda k: len(x[k]), "vsw")
     require(nv > 0 and ns == nv - 1, key)
@@ -68,9 +68,9 @@ def verify_day(x, geo, key):
         require((u, v) == (i, i+1) and level in range(3) and dist in range(9), key)
         require(0 <= elapsed <= 1440 and overlap in (-1, 0, 1), key)
     members = Counter()
-    for b, src, v, w, kept, n in x["o"]:
+    for b, src, v, w, kept, n, grid in x["o"]:
         require(0 <= b < 1440 and src in range(4) and kept in (0, 1) and 0 < n < 10000, key)
-        require(0 <= v <= nv and 0 <= w <= nw, key)
+        require(0 <= v <= nv and 0 <= w <= nw and 1 <= grid <= len(geo), key)
         if w:
             members[w] += n
             require(x["w"][w-1][:2] == [b, src], key)
@@ -84,12 +84,12 @@ def verify_day(x, geo, key):
 
 def main():
     m = read("manifest.json")
-    require(set(m) == {"version", "reader", "cities", "step", "stats", "resolution"}, "manifest fields")
+    require(set(m) == {"version", "reader", "cities", "step", "stats", "resolution", "obs_grid"}, "manifest fields")
     require((m["version"], m["step"], m["reader"]) == ("V13.3 H", 1, "1.5.1"), "release")
     require([c["id"] for c in m["cities"]] == list(CITIES), "cities")
     require({f.name for f in ROOT.iterdir()} == {"manifest.json"} |
             {code + suffix for code in CITIES for suffix in (".json", "-map.json")}, "unexpected file")
-    require(m["resolution"] == 10, "grid resolution")
+    require(m["resolution"] == 10 and m["obs_grid"] is True, "grid resolution")
     verify_maps()
     total = Counter()
     for c in m["cities"]:

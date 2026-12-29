@@ -94,14 +94,94 @@ const track=(()=>{
   ++stamp;clearTimeout(redrawBase);
   redrawBase=setTimeout(()=>backdrop().catch(err=>{console.error(err.stack);$('coverage').textContent='底图加载未完成，请重试'}),40);
  }
+ let showRaw=true,showPath=true,mask=15,rawByGrid=new Map();
+ const enabled=k=>showRaw&&!!(mask&(1<<k));
+ function bucket(){
+  rawByGrid=new Map();
+  const counts=[0,0,0,0];
+  rec.o.forEach(([minute,k,v,w,kept,n,g],i)=>{
+   counts[k]+=n;
+   if(!enabled(k))return;
+   if(!rawByGrid.has(g))rawByGrid.set(g,{totals:[0,0,0,0],kept:0,n:0,lo:minute,hi:minute,idx:[]});
+   const r=rawByGrid.get(g);r.idx.push(i);r.totals[k]+=n;r.kept+=kept*n;r.n+=n;
+   r.lo=Math.min(r.lo,minute);r.hi=Math.max(r.hi,minute);
+  });
+  $('rawToggle').setAttribute('aria-pressed',showRaw);
+  $('pathToggle').setAttribute('aria-pressed',showPath);
+  $('wayToggle').disabled=!showPath;
+  for(const b of all('[data-source]')){
+   const k=+b.dataset.source;
+   b.setAttribute('aria-pressed',enabled(k));b.querySelector('b').textContent=num(counts[k]);b.disabled=counts[k]===0;
+  }
+  const reports=tally([...rawByGrid.values()],r=>r.n),deleted=tally([...rawByGrid.values()],r=>r.n-r.kept);
+  $('rawStats').textContent=showRaw?num(reports)+' 条原报 · '+rawByGrid.size+' 格 · 已过滤 '+num(deleted)+' 条':'原报已隐藏';
+  $('reportTip').hidden=true;
+ }
+ function toggle(){
+  if(!rec)return;
+  if(sel&&sel[0]==='g')sel=null;
+  bucket();redraw();
+ }
+ function rawControls(){
+  $('sourceControls').innerHTML=src.map((s,k)=>'<button data-source="'+k+'" title="显示或隐藏 '+s+'" style="--source:'+colors[k]+'"><i></i>'+s+' <b>0</b></button>').join('');
+  $('rawToggle').onclick=()=>{showRaw=!showRaw;if(showRaw)mask=15;else showPath=true;toggle()};
+  $('pathToggle').onclick=()=>{showPath=!showPath;if(!showPath&&!showRaw){showRaw=true;mask=15}toggle()};
+  for(const b of all('[data-source]'))b.onclick=()=>{
+   const bit=1<<+b.dataset.source;
+   mask=showRaw?mask^bit:bit;showRaw=!!mask;
+   if(!showRaw)showPath=true;
+   toggle();
+  };
+  const tip=$('reportTip');
+  const leave=()=>{tip.hidden=true};
+  function explain(e){
+   const node=e.target.closest('[data-g]');
+   if(!node||!rawByGrid.has(+node.dataset.g)){leave();return}
+   const g=+node.dataset.g,r=rawByGrid.get(g);
+   tip.innerHTML='<b>格 '+g+' · '+num(r.n)+' 条原报</b>　'+(r.lo===r.hi?time(r.lo):period(r.lo,r.hi))+
+    '<div>'+src.map((s,i)=>r.totals[i]?'<span>'+dot(colors[i])+s+' '+num(r.totals[i])+'</span>':'').join('')+'</div>'+
+    '<small>保留 '+num(r.kept)+' 条　过滤 '+num(r.n-r.kept)+' 条</small>';
+   const b=node.getBoundingClientRect(),area=$('map').getBoundingClientRect();
+   tip.hidden=false;
+   tip.style.left=Math.max(5,Math.min(b.left-area.left+18,area.width-tip.offsetWidth-6))+'px';
+   tip.style.top=Math.max(5,b.top-area.top>tip.offsetHeight+13?b.top-area.top-tip.offsetHeight-8:b.bottom-area.top+9)+'px';
+  }
+  overlay.addEventListener('pointerover',explain);overlay.addEventListener('focusin',explain);
+  overlay.addEventListener('pointerout',leave);overlay.addEventListener('focusout',leave);
+  map.on('movestart',leave);
+ }
+ function scatter(proj,inView,used){
+  if(!showRaw)return '';
+  const normal=[],chosen=[];
+  for(const [g,r] of rawByGrid){
+   const p=proj(geo[g-1]);if(!inView(p))continue;
+   const on=r.idx.some(i=>a.o.has(i));
+   const kinds=[0,1,2,3].filter(k=>r.totals[k]);
+   const radius=(kinds.length===1?4.5:6.8)+(on?1.6:0);
+   const desc='格 '+g+'　'+kinds.map(k=>src[k]+' '+r.totals[k]+' 条').join('，')+'　已过滤 '+(r.n-r.kept)+' 条';
+   used.push([p.x,p.y,radius,radius]);
+   let svg='<g class="report'+(on?' selected':'')+'" data-g="'+g+'" data-n="'+r.n+'" transform="translate('+p.x+' '+p.y+')" tabindex="0" role="button" aria-label="'+desc+'" opacity="'+(sel&&!on?.27:1)+'">';
+   svg+='<circle r="'+(radius+1.3)+'" fill="#fff" stroke="'+(on?'#ffae24':'#1a3a5033')+'" stroke-width="'+(on?2.8:1)+'"/>';
+   if(kinds.length===1)svg+='<circle class="sector" data-k="'+kinds[0]+'" r="'+radius+'" fill="'+colors[kinds[0]]+'"/>';
+   else for(const [j,k] of kinds.entries()){
+    const point=i=>{const theta=i*2*Math.PI/kinds.length-Math.PI/2;return (radius*Math.cos(theta)).toFixed(2)+' '+(radius*Math.sin(theta)).toFixed(2)};
+    svg+='<path class="sector" data-k="'+k+'" d="M0 0 L'+point(j)+' A'+radius+' '+radius+' 0 0 1 '+point(j+1)+' Z" stroke="white" stroke-width=".45" fill="'+colors[k]+'"/>';
+   }
+   if(!r.kept)svg+='<circle r="'+(radius*.57)+'" fill="white"/>';
+   svg+='</g>';
+   (on?chosen:normal).push(svg);
+  }
+  return normal.concat(chosen).join('');
+ }
  function init(){
   if(map)return;
   map=L.map('mapView',{zoomControl:false,attributionControl:false,minZoom:4,maxZoom:18,zoomSnap:.25,zoomDelta:.75,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,scrollWheelZoom:false,keyboard:false,boxZoom:false});
   L.control.scale({imperial:false,maxWidth:95,position:'bottomleft'}).addTo(map);
   canvas=L.DomUtil.create('canvas','carto',map.getPane('tilePane'));
   overlay=L.DomUtil.create('div','paths',map.getPane('overlayPane'));
+  rawControls();
   map.on('moveend resize',()=>{if(!a||!map.getCenter())return;draw();refresh()});
-  for(const [id,cb] of Object.entries({plus:()=>map.zoomIn(1),minus:()=>map.zoomOut(1),fit:()=>fit(),grid:()=>{grid=!grid;$('grid').setAttribute('aria-pressed',grid);draw()},wayToggle:()=>{showVia=!showVia;$('wayToggle').setAttribute('aria-pressed',showVia);draw()}}))$(id).onclick=cb;
+  for(const [id,cb] of Object.entries({plus:()=>map.zoomIn(1),minus:()=>map.zoomOut(1),fit:()=>fit(),fitTrack:()=>fit([...vis,...via]),grid:()=>{grid=!grid;$('grid').setAttribute('aria-pressed',grid);draw()},wayToggle:()=>{showVia=!showVia;$('wayToggle').setAttribute('aria-pressed',showVia);draw()}}))$(id).onclick=cb;
   $('fullMap').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if($('mapBox').requestFullscreen)await $('mapBox').requestFullscreen()};
   if(!document.fullscreenEnabled)$('fullMap').hidden=true;
   document.addEventListener('fullscreenchange',()=>{$('fullMap').textContent=document.fullscreenElement?'退出全屏':'全屏';setTimeout(()=>{map.invalidateSize();fit()},60)});
@@ -109,7 +189,7 @@ const track=(()=>{
  function prepare(registry,points){
   keys=new Set(registry);init();geo=points;
   vis=rec.v.map(v=>geo[v[6]-1]);via=rec.w.map(w=>geo[w[7]-1]);
-  needsFit=true;code=label(ix);follow='';
+  needsFit=true;code=label(ix);follow='';bucket();
  }
  function fit(arr=geo,maxZoom=16){
   if(!geo.length||!map)return;
@@ -124,6 +204,9 @@ const track=(()=>{
    needsFit=false;map.invalidateSize({pan:false});fit();refresh();
   }else if(follow!==String(sel||'')){
    const pts=[...[...a.v].map(i=>vis[i-1]),...[...a.w].map(i=>via[i-1])];
+   if(showRaw)for(const i of a.o)if(enabled(rec.o[i][1]))pts.push(geo[rec.o[i][6]-1]);
+   if(showRaw&&sel&&sel[0]==='g'){pts.length=0;pts.push(geo[sel[1]-1])}
+   if(showRaw&&sel&&sel[0]==='o'&&enabled(rec.o[sel[1]][1])){pts.length=0;pts.push(geo[rec.o[sel[1]][6]-1])}
    if(pts.length)fit(pts,16.5);else fit();
   }else draw();
   follow=String(sel||'');
@@ -136,22 +219,27 @@ const track=(()=>{
   const proj=g=>xy(g[1]),inView=p=>p.x>=-20&&p.x<W+20&&p.y>=-20&&p.y<H+20;
   let gridSvg='',lines='',badges='',labels='';
   const marks=[],used=[],highlighted=new Set([...a.v].map(i=>vis[i-1]).concat([...a.w].map(i=>via[i-1])));
+  $('reportTip').hidden=true;
+  const rawSvg=scatter(proj,inView,used);
+  for(const i of a.o)if(enabled(rec.o[i][1]))highlighted.add(geo[rec.o[i][6]-1]);
   const focus=sel&&highlighted.size;
+  const visibleCells=new Set([...rawByGrid.keys()].map(i=>geo[i-1]));
+  if(showPath){for(const h of vis)visibleCells.add(h);if(showVia)for(const h of via)visibleCells.add(h)}
   const path=p=>p.map(q=>q.x+','+q.y).join(' ');
   if(grid){
-   for(const cell of geo){
+   for(const cell of visibleCells){
     const on=highlighted.has(cell);
     const ring=cell[2].map(xy),color=on?accent:'#108978';
     gridSvg+='<polygon points="'+path(ring)+'" fill="'+color+'" fill-opacity="'+(on?.16:.085)+'" stroke="'+color+'" stroke-width="'+(on?2:1.1)+'" stroke-opacity=".7"/>';
    }
   }
   const segs=rec.s.map(([u,v,t],j)=>({u,v,t,j,sel:a.s.has(j+1)})).filter(b=>b.t>=level).sort((x,y)=>Number(x.sel)-Number(y.sel));
-  for(const {u,v,t,j,sel:on} of segs){
+  if(showPath)for(const {u,v,t,j,sel:on} of segs){
    const wpIds=rec.w.map((w,i)=>[w,i]).filter(([w])=>w[3]===j+1).sort((p,q)=>p[0][6]-q[0][6]);
    const track=[vis[u-1],...wpIds.map(p=>via[p[1]]),vis[v-1]].map(proj);
-   const color=on?accent:paint[t],width=on?4.7:t===2?3.4:2.5;
+   const color=on?accent:paint[t],width=on?4.7:t?3.4:2.5;
    const d=path(track);
-   lines+='<g class="edge" data-s="'+(j+1)+'" opacity="'+(focus&&!on&&!a.v.has(u)&&!a.v.has(v)?.3:1)+'"><title>'+u+' → '+v+' · '+levels[t]+' · '+meters[rec.s[j][3]]+'</title><polyline points="'+d+'" stroke="transparent" stroke-width="14"/><polyline points="'+d+'" stroke="#fff" stroke-width="'+(width+2.1)+'"/><polyline points="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+(t===0?'4 6':t===1?'9 5':'none')+'"/>';
+   lines+='<g class="edge" data-s="'+(j+1)+'" opacity="'+(focus&&!on&&!a.v.has(u)&&!a.v.has(v)?.3:1)+'"><title>'+u+' → '+v+' · '+levels[t]+' · '+meters[rec.s[j][3]]+'</title><polyline points="'+d+'" stroke="transparent" stroke-width="14"/><polyline points="'+d+'" stroke="#fff" stroke-width="'+(width+2.1)+'"/><polyline points="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+(t===0?'4 6':'none')+'"/>';
    for(let i=1;i<track.length;i++){
     const p=track[i-1],q=track[i],u=q.x-p.x,v=q.y-p.y;
     if(Math.hypot(u,v)<44)continue;
@@ -160,14 +248,14 @@ const track=(()=>{
    lines+='</g>';
   }
   const entries=[];
-  for(const kind of ['v','w']){
+  if(showPath)for(const kind of ['v','w']){
    for(const [i,h] of (kind==='v'?vis:via).entries()){
     const p=proj(h),r=rec[kind][i],visit=kind==='v',id=i+1,on=a[kind].has(id);
     if(!inView(p)||(!visit&&!showVia&&!on))continue;
     entries.push({kind,id,h,p,r,visit,on,c:visit?ink[r[2]]:purple});
    }
   }
-  const free=(x,y,w,h)=>x>w+4&&y>h+4&&x<W-w-4&&y<H-h-4&&!(x>W-w-57&&y<132+h)&&!(y>H-38-h&&(x<W*.22+w||x>W-192-w))&&!used.some(t=>Math.abs(t[0]-x)<t[2]+w+3&&Math.abs(t[1]-y)<t[3]+h+3);
+  const free=(x,y,w,h)=>x>w+4&&y>h+4&&x<W-w-4&&y<H-h-4&&!(x>W-w-57&&y<163+h)&&!(y>H-38-h&&(x<W*.22+w||x>W-192-w))&&!used.some(t=>Math.abs(t[0]-x)<t[2]+w+3&&Math.abs(t[1]-y)<t[3]+h+3);
   entries.sort((u,v)=>Number(v.on)-Number(u.on)||Number(v.visit)-Number(u.visit));
   for(const m of entries){
    const {id,r,p,visit,kind,c,on,h}=m,R=visit?14:8;
@@ -179,7 +267,7 @@ const track=(()=>{
     }
     if(ok)break;
    }
-   if(!ok){badges+='<circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="'+c+'"/>';continue}
+   if(!ok){gridSvg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="'+c+'"/>';continue}
    if(x!==p.x||y!==p.y)gridSvg+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+x+'" y2="'+y+'" stroke="'+c+'" stroke-width="1.3" stroke-dasharray="2 2"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="'+c+'"/>';
    used.push([x,y,R,R]);
    const typ=visit?role[r[2]]:wp[r[2]],name=r[8]||'',text=(visit?'到访 '+id+' · ':'途经 '+id+' · ')+typ+' · '+time(r[0])+' '+escaped(name);
@@ -206,10 +294,10 @@ const track=(()=>{
     labels+='<g transform="translate('+u+' '+v+')" pointer-events="none"><rect x="-'+w+'" y="-10" width="'+(w*2)+'" height="20" fill="white" fill-opacity=".94" rx="5" stroke="#d6dfe1"/><text text-anchor="middle" y="4.2" font-size="12" font-weight="650" fill="'+c+'">'+escaped(txt)+'</text></g>';break;
    }
   }
-  overlay.innerHTML='<svg width="'+W+'" height="'+H+'" aria-label="设备日内轨迹 '+code+'">'+gridSvg+lines+badges+labels+'</svg>';
-  $('mapTip').textContent=highlighted.size===1?'H3-10 · '+[...highlighted][0][0]:geo.length+' 个十级格 · '+vis.length+' 次到访 · '+via.length+' 个途经点';
+  overlay.innerHTML='<svg width="'+W+'" height="'+H+'" aria-label="设备日内轨迹 '+code+'">'+gridSvg+lines+rawSvg+badges+labels+'</svg>';
+  $('mapTip').textContent=highlighted.size===1?'H3-10 · '+[...highlighted][0][0]:showPath?vis.length+' 次到访 · '+via.length+' 个途经点':'仅原报 · '+rawByGrid.size+' 个十级格';
   $('mapTip').title=code;
   $('mapView').dataset.sample=code;
  }
- return {prepare,highlight,fit:()=>{if(map&&a){map.invalidateSize();fit()}},resize:()=>{if(map&&a){map.invalidateSize();draw()}}};
+ return {enabled,prepare,highlight,fit:()=>{if(map&&a){map.invalidateSize();fit()}},resize:()=>{if(map&&a){map.invalidateSize();draw()}}};
 })();

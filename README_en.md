@@ -4,9 +4,11 @@
 
 The **V13.3 H** viewer uses the **V1.5** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
 
-[![An individual day in Guangzhou with visits, ordered waypoints and a linked four-source timeline](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089)
+[![An individual day in Guangzhou with visits, ordered waypoints and a linked four-source timeline](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211)
 
-## Two starting points
+## From reports to a daily journey
+
+- [Guangzhou GZ-211](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211) has 131 reports in 16 H3 cells. Switch off **还原轨迹** to explore the four sources separately. Turn it back on to see five visits, four waypoints and two OD links.
 
 - [Guangzhou GZ-089](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089) has seven visits and three spatial OD links. Select **1 → 2** to see five metro waypoints in order. Visits 2 and 4 share the same H3 cell.
 - [Shanghai SH-131](https://yecao02.github.io/Mobility-fusion-open/demo/?city=sh&sample=SH-131) includes four waypoints. Select a movement to highlight its endpoints. Select a visit and click **只看关联** to isolate its supporting reports.
@@ -23,6 +25,10 @@ Use the arrow keys to change samples and Esc to clear a selection. **十城概�
 The sample includes one day per device, drawn from randomly selected partitions. It contains **23,024 visits, 10,812 spatial OD links and 4,245 waypoints**. Of the spatial links, 4,527 have activity evidence at both ends. All 2,242 days with no spatial OD are retained. The city quotas support exploration, not population estimates.
 
 ## Reading the map
+
+Toggle **原报** to show or hide all reports. Each dot sits at the centre of the report’s own H3-10 cell. Equal colour sectors identify co-located sources. A hollow dot means that every displayed report in that cell was filtered. Select a dot to inspect the reports and their timings.
+
+Green lines show OD links. Select **只看 OD** to hide other connections. The movement details indicate which OD links have activity evidence at both endpoints.
 
 Each selection displays one real device-day. Numbered markers show visits in time order. Purple diamonds indicate waypoints. Arrows connect the recorded endpoints through assigned waypoints in sequence. The precise route between observations remains unknown. Select a marker to inspect its H3 resolution 10 cell, minute-level timeline and linked reports.
 
