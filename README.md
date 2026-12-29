@@ -4,11 +4,11 @@
 
 **V13.3 H · V1.5**　从场景识别、Wi-Fi 连接、稳定 Wi-Fi 和定时 GPS 四类上报，查看一天内的到访、移动和沿途线索。
 
-[![广州样本的日内活动链、城市到访分布、四源时间轴和关联记录](assets/figures/demo-h.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043)
+[![广州样本 GZ-089 的真实日内轨迹、途经站点、四源时间轴和关联记录](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089)
 
 ## 从两个例子开始
 
-- **[广州 GZ-043](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043)** 有 5 次到访和 4 段相邻连接。切换“空间 OD”，第 3 至第 4 次到访相距不足 150 米，保留两个节点，3 条空间 OD 仍清晰可见。
+- **[广州 GZ-089](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089)** 有 7 次到访、6 个途经点和 3 条空间 OD。点选 **1 → 2**，可以沿途看到西塱、文化公园、华林寺、陈家祠、彩虹桥五个地铁站。再看第 2 和第 4 次到访，两者落在同一个 H3-10 格。
 - **[上海 SH-131](https://yecao02.github.io/Mobility-fusion-open/demo/?city=sh&sample=SH-131)** 有 4 个途经点。点选移动卡片，检查两端到访和沿途上报。点选到访，再点“只看关联”，可核对参与该节点识别的上报。
 
 用左右方向键翻页，按 Esc 清除选中。点击“十城概览”可比较样本量，或进入另一座城市。
@@ -22,7 +22,13 @@
 
 每台设备只取一天。样本包含 **23,024 次到访、10,812 条空间 OD、4,245 个途经点**。其中 4,527 条空间 OD 的两端都有活动支持。2,242 个设备日没有空间 OD，也可直接浏览。各城市等量抽样，数量仅描述这批样本。
 
-单日图按先后顺序显示节点，同一字母表示当天同一粗格。时间以 15 分钟为一档。城市地图汇总全组 500 台设备，每格至少 10 台到访。单日图与地图之间没有位置对照表。公开文件省略了 UUID、个人坐标、真实格号、具体场所名称及精确时刻。
+## 地图怎样读
+
+- **编号圆点**按到访先后排列。绿色表示长停，橙色表示短停，蓝色表示 GPS 复现。紫色菱形标注途经点。重叠编号用细引线指回格心。
+- **箭头**连接正式移动段的起终点及其有序途经点。点击节点可放大 H3-10 格界，点击“全图”返回全天范围。单次定位之间的实际路线仍未知。
+- **时间轴**按分钟展示。点击到访、移动或途经点，关联上报在图上和列表中同步高亮。
+
+公开版使用样本顺序号、H3-10 格心和格界，并保留关联场景中的部分公共场所名称。没有原 UUID、原始定位坐标及秒级时刻。日内位置组合仍可能具有辨识性，请勿用于识别个人。
 
 [重建流程](docs/pipeline-overview.md)　·　[抽样、字段与校验](docs/demo-h.md)　·　[样本汇总](demo/data/manifest.json)
 
@@ -39,4 +45,4 @@ python -m http.server 8080 --bind 127.0.0.1
 
 本库发布演示、汇总及校验工具。生产引擎、原始记录和抽样关联表单独管理。历史 V11/V12 文档与提取脚本仅用于复核旧版。
 
-底图道路及水系来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
+地图交互使用 [Leaflet 1.9.4](demo/vendor/LICENSE.txt)。道路及水系来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。

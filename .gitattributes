@@ -15,3 +15,5 @@ docs/pipeline-20261028/evidence/* -text
 /scripts/build_offline_demo.py text eol=lf
 /scripts/validate_demo.py text eol=lf
 /.gitattributes text eol=lf
+demo/basemap/*.json -text
+demo/vendor/* -text

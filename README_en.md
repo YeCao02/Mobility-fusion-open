@@ -4,11 +4,11 @@
 
 The **V13.3 H** viewer uses the **V1.5** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
 
-[![A day in Guangzhou, the sample-wide map, the four-source timeline and linked evidence](assets/figures/demo-h.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043)
+[![An individual day in Guangzhou with visits, ordered waypoints and a linked four-source timeline](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089)
 
 ## Two starting points
 
-- [Guangzhou GZ-043](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-043) has five visits and four consecutive pairs. Select **空间 OD** to see the three spatial movements. Visits 3 and 4 remain distinct even though their separation is below 150 m.
+- [Guangzhou GZ-089](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-089) has seven visits and three spatial OD links. Select **1 → 2** to see five metro waypoints in order. Visits 2 and 4 share the same H3 cell.
 - [Shanghai SH-131](https://yecao02.github.io/Mobility-fusion-open/demo/?city=sh&sample=SH-131) includes four waypoints. Select a movement to highlight its endpoints. Select a visit and click **只看关联** to isolate its supporting reports.
 
 Use the arrow keys to change samples and Esc to clear a selection. **十城概览** opens the city comparison.
@@ -22,7 +22,11 @@ Use the arrow keys to change samples and Esc to clear a selection. **十城概�
 
 The sample includes one day per device, drawn from randomly selected partitions. It contains **23,024 visits, 10,812 spatial OD links and 4,245 waypoints**. Of the spatial links, 4,527 have activity evidence at both ends. All 2,242 days with no spatial OD are retained. The city quotas support exploration, not population estimates.
 
-The sequence diagram uses day-specific letters for recurring coarse areas and 15-minute time bins. The map counts distinct devices across all 500 samples in the group and displays cells with at least ten devices. No individual map key, UUID, personal coordinates, cell address, venue name or precise timestamp is published.
+## Reading the map
+
+Each selection displays one real device-day. Numbered markers show visits in time order. Purple diamonds indicate waypoints. Arrows connect the recorded endpoints through assigned waypoints in sequence. The precise route between observations remains unknown. Select a marker to inspect its H3 resolution 10 cell, minute-level timeline and linked reports.
+
+This release uses sample numbers, H3-10 cell centres and boundaries, minute-level times and selected public venue names. It omits source UUIDs, raw location fixes and sub-minute timestamps. Daily patterns may still be identifiable. Please do not attempt to identify people.
 
 [Pipeline overview](docs/pipeline-overview.md) · [Sampling, field dictionary and checks](docs/demo-h.md) · [Manifest](demo/data/manifest.json)
 
@@ -39,4 +43,4 @@ Open [the local viewer](http://127.0.0.1:8080/demo/). For a self-contained HTML 
 
 The production engine, source records and linkage files remain private. Earlier extraction scripts document historical releases only.
 
-Basemap roads and water features © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+[Leaflet 1.9.4](demo/vendor/LICENSE.txt) powers the interactive map. Basemap roads and water features © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

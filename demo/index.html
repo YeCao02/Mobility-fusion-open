@@ -4,8 +4,11 @@
 <meta name="referrer" content="no-referrer">
 <title>Mobility Fusion · 十城轨迹浏览</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./viewer.css?v=133h1">
-<script src="./viewer.js?v=133h1" defer></script>
+<link rel="stylesheet" href="./vendor/leaflet.css">
+<link rel="stylesheet" href="./viewer.css?v=133h2">
+<script src="./vendor/leaflet.js" defer></script>
+<script src="./track.js?v=133h2" defer></script>
+<script src="./viewer.js?v=133h2" defer></script>
 </head>
 <body>
 <header>
@@ -27,26 +30,26 @@
 </aside>
 <main id="work">
 <div class="headline">
-<div class="identity"><h1 id="title"></h1><span id="date"></span><span id="privacy">匿名单日</span></div>
+<div class="identity"><h1 id="title"></h1><span id="date"></span><span id="privacy">设备日 · H3-10</span></div>
 <div class="actions"><button id="prev" aria-label="上一个样本">←</button><button id="next" aria-label="下一个样本">→</button><button id="share">复制链接</button></div>
 </div>
 <div id="nothing" hidden>没有匹配的样本，请调整筛选条件。</div>
 <div id="detail">
 <div class="plots">
-<section id="graph"><div class="sectionTitle"><h2>日内活动链</h2><div class="actions" id="levels"><button data-level="0" class="active">全部连接</button><button data-level="1">空间 OD</button><button data-level="2">双端活动</button></div></div>
-<div id="route"></div><div class="legend" id="chainLegend"></div></section>
-<section id="mapBox"><div class="sectionTitle"><h2 id="mapTitle">到访分布</h2><small id="mapCaption"></small></div>
-<div id="map"><div id="mapView"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="fit" aria-label="回到全图">全图</button></div><span id="mapTip"></span></div>
-<div class="legend" id="mapLegend"></div></section>
+<section id="mapBox"><div class="sectionTitle">
+<div class="actions"><h2>日内活动轨迹</h2><button id="grid" aria-pressed="true">⬡ H3-10</button><button id="wayToggle" aria-pressed="true">◆ 途经点</button></div>
+<div class="actions" id="levels"><button data-level="0" class="active">全部连接</button><button data-level="1">空间 OD</button><button data-level="2">双端活动</button><button id="fullMap">全屏</button></div></div>
+<div id="map"><div id="mapView"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="fit" aria-label="回到全图">全图</button></div><span id="mapTip"></span><span id="coverage"></span></div>
+<div class="legend" id="mapLegend"><span><i class="dot" style="background:#007466"></i>长停</span><span><i class="dot" style="background:#c06b10"></i>短停</span><span><i class="dot" style="background:#3f66bf"></i>GPS 复现</span><span style="color:#7f48ae">◆ 途经点</span><span><i class="line adjacent"></i>仅相邻</span><span><i class="line spatial"></i>空间 OD</span><span><i class="line both"></i>双端活动</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></div></section>
 </div>
-<section class="time"><div class="sectionTitle"><h2>日内轨迹</h2><div id="timeLegend" class="legend"></div></div><div id="clock"></div><div id="hint"></div></section>
+<section class="time"><div class="sectionTitle"><h2>日内时间轴</h2><div id="timeLegend" class="legend"></div></div><div id="clock"></div><div id="hint"></div></section>
 <div id="selection"><span id="info" aria-live="polite"></span><button id="clear">取消高亮 ×</button></div>
 <div class="columns">
 <section><div class="sectionTitle"><h2 id="tripHead">移动</h2><small id="tripStats"></small></div><div id="trips" class="rows"></div></section>
 <section><div class="sectionTitle"><h2 id="visitHead">到访</h2><small>点击查看参与识别的上报</small></div><div id="visits" class="rows"></div></section>
 <section><div class="sectionTitle"><h2 id="obsHead">上报</h2><button id="only">只看关联</button></div><div id="events" class="rows"></div></section>
 </div>
-<footer>H3-10 识别 · 15 分钟展示档 · <a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-h.md" target="_blank" rel="noreferrer">抽样与字段说明 ↗</a></footer>
+<footer>H3-10 识别 · 分钟级时刻 · <a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-h.md" target="_blank" rel="noreferrer">抽样与字段说明 ↗</a></footer>
 </div>
 </main></div>
 <div id="summary" hidden></div>
@@ -54,12 +57,12 @@
 <h2>如何读图</h2>
 <p>每座城市有 500 个真实设备日。大湾区按当天首个到访节点所在城市归组，上海取自 5 月 1–14 日。编号仅在本次样本内使用。</p>
 <h3>从一个地点开始</h3>
-<p>点击到访卡片，可查看参与识别的四源上报。活动链从左到右按序排列，属于同一个 H3-7 父格的位置用同一字母表示。字母只在当天内有效。菱形代表途经点，数字表示个数。</p>
-<p id="guideMap">城市地图汇总本市全部 500 个设备日。每个 H3-6 网格至少有 10 台设备到访，每台只计一次。切换个人样本不会改变地图。</p>
+<p>圆点编号按到访顺序排列，菱形是途经线索。点选到访可放大查看 H3-10 格界，并高亮对应时刻和上报。重叠编号用细引线指回原位置。点击“全图”可回到全天范围。</p>
+<p>地图只展示所选设备日。线段按原段的起终点和已归属的途经点顺序连接，箭头指向下一处。折线只表示观测顺序，无法推断实际经过的道路。场所名来自关联场景，可能存在误差。</p>
 <h3>怎样读一段移动</h3>
 <p>全部连接包含近距和待核段。空间 OD 标明通过运动检查的位移，双端活动是其中两端都有活动支持的部分。切换口径只筛选线段，节点和观测始终保留。无空间 OD 仍可能有到访或移动。</p>
 <h3>时间轴与上报</h3>
-<p>上方色带是日轴状态，下方四行按来源显示起报。彩色刻度表示已保留，浅灰刻度表示已过滤。上报按 15 分钟归档，节点边界就近取整。短停可能显示在同一档内。名义时差来自起终点边界，实际路耗未知。</p>
+<p>上方色带是日轴状态，下方四行按来源显示起报。彩色刻度表示已保留，浅灰刻度表示已过滤。上报和节点边界按所在分钟显示，同一分钟的多个事件仍可在列表中分辨。名义时差来自起终点边界，实际路耗未知。</p>
 <p>可用方向键切换样本，按 Esc 清除选择。城市列表中的小色条展示全天状态。</p>
 </dialog>
 </body></html>
