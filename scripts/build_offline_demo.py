@@ -27,15 +27,23 @@ def build(data, output):
             raise ValueError("Unknown map")
         payload["data/" + mapfile] = json.loads((data / mapfile).read_bytes())
     html = (DEMO / "index.html").read_text("utf-8")
-    css = (DEMO / "viewer.css").read_text("utf-8")
-    js = (DEMO / "viewer.js").read_text("utf-8")
-    js = 'window.packed=JSON.parse(document.getElementById("local-samples").textContent);\n' + js
+    tile_dir = DEMO / "basemap"
+    ids = json.loads((tile_dir / "index.json").read_bytes())
+    if not all(re.fullmatch(r"(8|10)-[0-9]+-[0-9]+", k) for k in ids):
+        raise ValueError("Bad tile index")
+    payload["basemap/index.json"] = ids
+    payload["tiles"] = {k: json.loads((tile_dir / (k + ".json")).read_bytes()) for k in ids}
+    styles = [(DEMO / file).read_text("utf-8") for file in ["vendor/leaflet.css", "viewer.css"]]
+    source = [(DEMO / file).read_text("utf-8") for file in ["vendor/leaflet.js", "track.js", "viewer.js"]]
     data_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).replace("<", r"\u003c")
-    html = re.sub(r'<link rel="stylesheet" href="\./viewer\.css[^"]+">', lambda _: "<style>" + css + "</style>", html)
-    html = re.sub(r'<script src="\./viewer\.js[^"]+" defer></script>', "", html)
+    html = re.sub(r'<link rel="stylesheet" href="\./[^"]+">', "", html)
+    html = re.sub(r'<script src="\./[^"]+" defer></script>', "", html)
     html = html.replace("<head>", """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">""")
+    html = html.replace("</head>", "<style>" + "\n".join(styles) + "</style></head>")
+    code = 'window.packed=JSON.parse(document.getElementById("local-samples").textContent);'
+    sections = ["<script>" + s + "\n</script>" for s in [code] + source]
     html = html.replace("</body>", '<script id="local-samples" type="application/json">' + data_json +
-                        "</script><script>" + js + "</script></body>")
+                        "</script>" + "".join(sections) + "</body>")
     with output.open("x", encoding="utf-8") as dest:
         dest.write(html)
 
