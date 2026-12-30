@@ -6,6 +6,14 @@
 
 [![广州 GZ-211 的四源原报散点与日内轨迹](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211)
 
+## 轨迹还原与本地计算
+
+[![V13.3 H 还原四源轨迹，V1.5 分片计算与压缩存储，V1.5.1 按需读取](assets/figures/mobility-fusion-133h.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
+
+[SVG 矢量图](assets/figures/mobility-fusion-133h.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H.pptx) · **[观看 30 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.gif)
+
+动画放大了广州 GZ-211 的第 4 次到访。分布在 4 个格子里的 24 条上报共同支持一次长停。全天 5 次到访形成 4 段相邻连接，其中 2 段计入空间 OD。
+
 ## 从原报到一天的活动链
 
 - **[广州 GZ-211](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211)** 的 131 条原报落在 16 个 H3-10 格里。先关闭“还原轨迹”，逐个开关四类来源，再打开轨迹，查看 5 次到访、4 个途经点和 2 条 OD。

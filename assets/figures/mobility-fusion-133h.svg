@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="520" viewBox="0 0 1440 520" role="img" aria-labelledby="title desc" font-family="Noto Sans SC, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, Arial, sans-serif">
+<title id="title">Mobility Fusion 多源轨迹还原与本地计算架构</title>
+<desc id="desc">左侧 V13.3 H 将四类上报统一到 H3-10，检查轨迹与会话，识别到访和途经点，连接相邻到访并判断空间 OD。右侧 V1.5 并行处理分片，压缩保存结果，读取器 V1.5.1 按需关联原报。</desc>
+<rect x="0" y="0" width="1440" height="520" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1"/>
+<g aria-label="轨迹还原引擎">
+<rect x="1.5" y="1.5" width="946" height="517" fill="#FFFFFF" rx="13" stroke="#9cbfba" stroke-width="2"/>
+<rect x="972.5" y="1.5" width="466" height="517" fill="#FFFFFF" rx="13" stroke="#adc5e1" stroke-width="2"/>
+<path d="M1 75 V14 Q1 1 14 1 H935 Q948 1 948 14 V75Z" fill="#00685E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M972 75 V14 Q972 1 985 1 H1426 Q1439 1 1439 14 V75Z" fill="#235C9E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<text x="33" y="51" text-anchor="start" font-size="35" font-weight="700" fill="#FFFFFF">多源轨迹还原引擎</text>
+<text x="916" y="50" text-anchor="end" font-size="30" font-weight="700" fill="#FFFFFF">V13.3 H</text>
+<text x="1004" y="51" text-anchor="start" font-size="35" font-weight="700" fill="#FFFFFF">本地计算模块</text>
+<text x="1407" y="50" text-anchor="end" font-size="30" font-weight="700" fill="#FFFFFF">V1.5</text>
+</g>
+<g aria-label="统一时空基准">
+<text x="161" y="129" text-anchor="middle" font-size="30" font-weight="700" fill="#123748">整合四源上报</text>
+<path d="M98.0 226.1 L77.0 238.3 L56.0 226.1 L56.0 201.9 L77.0 189.8 L98.0 201.9Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M140.0 226.1 L119.0 238.3 L98.0 226.1 L98.0 201.9 L119.0 189.8 L140.0 201.9Z" fill="#cceae6" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M182.0 226.1 L161.0 238.3 L140.0 226.1 L140.0 201.9 L161.0 189.8 L182.0 201.9Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M224.0 226.1 L203.0 238.3 L182.0 226.1 L182.0 201.9 L203.0 189.8 L224.0 201.9Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M266.0 226.1 L245.0 238.3 L224.0 226.1 L224.0 201.9 L245.0 189.8 L266.0 201.9Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M119.0 189.7 L98.0 201.8 L77.0 189.7 L77.0 165.5 L98.0 153.3 L119.0 165.5Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M161.0 189.7 L140.0 201.8 L119.0 189.7 L119.0 165.5 L140.0 153.3 L161.0 165.5Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M203.0 189.7 L182.0 201.8 L161.0 189.7 L161.0 165.5 L182.0 153.3 L203.0 165.5Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M245.0 189.7 L224.0 201.8 L203.0 189.7 L203.0 165.5 L224.0 153.3 L245.0 165.5Z" fill="#cceae6" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M119.0 262.5 L98.0 274.6 L77.0 262.5 L77.0 238.3 L98.0 226.2 L119.0 238.3Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M161.0 262.5 L140.0 274.6 L119.0 262.5 L119.0 238.3 L140.0 226.2 L161.0 238.3Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M203.0 262.5 L182.0 274.6 L161.0 262.5 L161.0 238.3 L182.0 226.2 L203.0 238.3Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M245.0 262.5 L224.0 274.6 L203.0 262.5 L203.0 238.3 L224.0 226.2 L245.0 238.3Z" fill="#f2f8f8" stroke="#93bcbf" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="117" cy="204" r="6.7" fill="#de701d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="109" cy="220" r="6.7" fill="#a5358e" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="127" cy="217" r="6.7" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="140" cy="244" r="6.7" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="163" cy="215" r="6.7" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="184" cy="179" r="6.7" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="217" cy="180" r="6.7" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="231" cy="171" r="6.7" fill="#de701d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="242" cy="210" r="6.7" fill="#a5358e" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="227" cy="190" r="6.7" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="36" cy="315" r="7.3" fill="#a5358e" stroke="none" stroke-width="1"/>
+<text x="51" y="323" text-anchor="start" font-size="22" font-weight="400" fill="#325366">场景识别</text>
+<circle cx="175" cy="315" r="7.3" fill="#de701d" stroke="none" stroke-width="1"/>
+<text x="190" y="323" text-anchor="start" font-size="22" font-weight="400" fill="#325366">Wi-Fi 连接</text>
+<circle cx="36" cy="356" r="7.3" fill="#18868d" stroke="none" stroke-width="1"/>
+<text x="51" y="364" text-anchor="start" font-size="22" font-weight="400" fill="#325366">稳定 Wi-Fi</text>
+<circle cx="175" cy="356" r="7.3" fill="#315dde" stroke="none" stroke-width="1"/>
+<text x="190" y="364" text-anchor="start" font-size="22" font-weight="400" fill="#325366">定时 GPS</text>
+<text x="161" y="410" text-anchor="middle" font-size="25" font-weight="700" fill="#00685E">统一到 H3-10 基础格</text>
+</g>
+<path d="M284 212 h55" fill="none" stroke="#67909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M334 203 l16 9 -16 9 Z" fill="#67909b" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<g aria-label="识别到访与途经">
+<text x="473" y="129" text-anchor="middle" font-size="30" font-weight="700" fill="#123748">识别到访与途经</text>
+<path d="M399 237 L458 165 L544 190" fill="none" stroke="#a2b3ba" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<path d="M450 157 l16 16 m0 -16 -16 16" fill="none" stroke="#BD523F" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M395 237 L473 226 L549 189" fill="none" stroke="#00685E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="397" cy="237" r="34" fill="#e0f2ed" stroke="#6aa89f" stroke-width="2"/>
+<circle cx="385" cy="227" r="6" fill="#a5358e" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="409" cy="229" r="6" fill="#de701d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="393" cy="248" r="6" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="402" cy="236" r="6" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="411" cy="250" r="6" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="379" cy="242" r="6" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="551" cy="189" r="34" fill="#e0f2ed" stroke="#6aa89f" stroke-width="2"/>
+<circle cx="539" cy="179" r="6" fill="#a5358e" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="563" cy="181" r="6" fill="#de701d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="547" cy="200" r="6" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="556" cy="188" r="6" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="565" cy="202" r="6" fill="#18868d" stroke="#FFFFFF" stroke-width="1.3"/>
+<circle cx="533" cy="194" r="6" fill="#315dde" stroke="#FFFFFF" stroke-width="1.3"/>
+<path d="M473 214 l12 12 -12 12 -12 -12 Z" fill="#7749A0" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="473" y="323" text-anchor="middle" font-size="23" font-weight="400" fill="#325366">筛查跳点与会话拖尾</text>
+<text x="473" y="364" text-anchor="middle" font-size="23" font-weight="400" fill="#325366">合并时间与位置相近的上报</text>
+<text x="473" y="410" text-anchor="middle" font-size="25" font-weight="700" fill="#00685E">长停、短停与途经点</text>
+</g>
+<path d="M598 212 h55" fill="none" stroke="#67909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M648 203 l16 9 -16 9 Z" fill="#67909b" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<g aria-label="重建日内活动链">
+<text x="788" y="129" text-anchor="middle" font-size="30" font-weight="700" fill="#123748">重建日内活动链</text>
+<path d="M705 206 L781 168 L872 206" fill="none" stroke="#00685E" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M844 184 l16 17 -23 -2 Z" fill="#00685E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="705" cy="206" r="18" fill="#00685E" stroke="#FFFFFF" stroke-width="3"/>
+<circle cx="705" cy="206" r="6.6" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="872" cy="206" r="18" fill="#CB691C" stroke="#FFFFFF" stroke-width="3"/>
+<circle cx="872" cy="206" r="6.6" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M781 152 l16 16 -16 16 -16 -16 Z" fill="#7749A0" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="681" y="250" width="49" height="17" fill="#00685E" rx="2" stroke="none" stroke-width="1"/>
+<rect x="731" y="250" width="21" height="17" fill="#DAE2E6" rx="2" stroke="none" stroke-width="1"/>
+<rect x="753" y="250" width="88" height="17" fill="#5179c3" rx="2" stroke="none" stroke-width="1"/>
+<rect x="842" y="250" width="54" height="17" fill="#ECA45D" rx="2" stroke="none" stroke-width="1"/>
+<path d="M705 230 v14 M872 230 v14 M781 191 v53" fill="none" stroke="#91abb2" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5"/>
+<text x="788" y="323" text-anchor="middle" font-size="23" font-weight="400" fill="#325366">按时间连接相邻到访</text>
+<text x="788" y="364" text-anchor="middle" font-size="23" font-weight="400" fill="#325366">核查距离、速度与冲突</text>
+<text x="788" y="410" text-anchor="middle" font-size="25" font-weight="700" fill="#00685E">标出活动证据与时间缺口</text>
+</g>
+<g aria-label="轨迹结果">
+<path d="M3 442 H946 V504 Q946 517 933 517 H16 Q3 517 3 504 Z" fill="#E8F5F1" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<text x="35" y="489" text-anchor="start" font-size="26" font-weight="700" fill="#00685E">研究输出</text>
+<path d="M179 462 v35" fill="none" stroke="#94bfb5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="212" y="489" text-anchor="start" font-size="26" font-weight="700" fill="#123748">到访节点 Visit</text>
+<text x="470" y="489" text-anchor="start" font-size="26" font-weight="700" fill="#123748">空间移动 OD</text>
+<text x="716" y="489" text-anchor="start" font-size="26" font-weight="700" fill="#123748">日内时间轴</text>
+</g>
+<g aria-label="本地计算与存储">
+<path d="M1006 218 H1404 M1006 358 H1404" fill="none" stroke="#cbdbea" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(1042 148)">
+<rect x="-30" y="-27" width="60" height="14" fill="#E6EFFA" rx="3" stroke="#235C9E" stroke-width="2.7"/>
+<circle cx="-19" cy="-20" r="2.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<path d="M-8 -20 h26" fill="none" stroke="#235C9E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="-30" y="-7" width="60" height="14" fill="#E6EFFA" rx="3" stroke="#235C9E" stroke-width="2.7"/>
+<circle cx="-19" cy="0" r="2.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<path d="M-8 0 h26" fill="none" stroke="#235C9E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="-30" y="13" width="60" height="14" fill="#E6EFFA" rx="3" stroke="#235C9E" stroke-width="2.7"/>
+<circle cx="-19" cy="20" r="2.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<path d="M-8 20 h26" fill="none" stroke="#235C9E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="1104" y="142" text-anchor="start" font-size="29" font-weight="700" fill="#235C9E">分片并行</text>
+<text x="1104" y="183" text-anchor="start" font-size="23" font-weight="400" fill="#325366">控制内存，支持断点续跑</text>
+<g transform="translate(1042 287)">
+<path d="M-28 -18 V18 C-28 32 28 32 28 18 V-18" fill="#E6EFFA" stroke="#235C9E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cy="-18" rx="28" ry="10" fill="#f9fbff" stroke="#235C9E" stroke-width="3.2"/>
+<path d="M-28 -1 C-28 13 28 13 28 -1" fill="none" stroke="#235C9E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="1104" y="281" text-anchor="start" font-size="29" font-weight="700" fill="#235C9E">压缩存储</text>
+<text x="1104" y="322" text-anchor="start" font-size="23" font-weight="400" fill="#325366">压缩结果表，保留原报索引</text>
+<g transform="translate(1042 425)">
+<rect x="-28" y="-27" width="43" height="52" fill="#E6EFFA" rx="4" stroke="#235C9E" stroke-width="3"/>
+<path d="M-18 -15 h22 M-18 -5 h12 M-18 5 h5" fill="none" stroke="#235C9E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="11" cy="11" r="16" fill="#FFFFFF" stroke="#235C9E" stroke-width="3.8"/>
+<path d="M23 23 l12 12" fill="none" stroke="#235C9E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="1104" y="419" text-anchor="start" font-size="29" font-weight="700" fill="#235C9E">按需读取</text>
+<text x="1104" y="460" text-anchor="start" font-size="23" font-weight="400" fill="#325366">按设备和日期回查原报</text>
+<text x="1405" y="419" text-anchor="end" font-size="23" font-weight="700" fill="#235C9E">V1.5.1</text>
+</g>
+</svg>
