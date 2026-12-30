@@ -2,9 +2,17 @@
 
 [中文](README.md) · [Project page](https://yecao02.github.io/Mobility-fusion-open/) · **[Explore ten cities →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-The **V13.3 H** viewer uses the **V1.5** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
+The **V13.3 H** viewer uses the **V1.5.1** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
 
 [![An individual day in Guangzhou with visits, ordered waypoints and a linked four-source timeline](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211)
+
+## Reconstruction and local processing
+
+[![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
+
+[Vector diagram](assets/figures/mobility-fusion-133h.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H.pptx) · [Watch the 30-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.gif)
+
+The animation follows sample GZ-211. Its fourth visit groups 24 reports from four H3 cells. The five visits form four consecutive links, two of which qualify as spatial OD.
 
 ## From reports to a daily journey
 

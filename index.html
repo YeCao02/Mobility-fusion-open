@@ -33,11 +33,30 @@ section{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:30px 0}
 h2{font-size:19px;margin:5px 0 10px}
 footer{border-top:1px solid #d7e4e2;color:#57727c}
 @media(max-width:850px){.hero,section{grid-template-columns:1fr;gap:18px}.preview{margin-top:12px}header,nav,footer{gap:12px;font-size:13px}header{padding:13px 0}.brand{font-size:16px}h1{font-size:clamp(37px,8vw,58px)}h1 br{display:none}dl{display:grid;grid-template-columns:1fr 1fr}section{padding-bottom:14px}}
+
+.showcase{display:block;padding:42px 0 45px;border-bottom:1px solid #cbded8;scroll-margin:10px}
+.showcase h2{font-size:clamp(25px,2.6vw,35px);letter-spacing:-.03em;line-height:1.3;margin:0}
+.showcase p{margin:10px 0 22px;max-width:69ch}
+.showcase img,.showcase video{width:100%;display:block;height:auto;border-radius:12px}
+.showcase video{background:#fff;aspect-ratio:16/9;border:1px solid #cededb}
+.showcase picture{display:block}
+.showcase .downloads{display:flex;justify-content:space-between;align-items:center;gap:14px 28px;flex-wrap:wrap;margin-top:20px;font-size:15px}
+.downloads a{text-underline-offset:4px;font-weight:600}
+.downloads>span{display:flex;gap:8px 24px;flex-wrap:wrap}
+.showcase button{font:inherit;color:#26454d;background:transparent;cursor:pointer;border:0;padding:8px 1px;display:flex;align-items:center;gap:7px;border-bottom:2px solid transparent}
+.showcase button:focus-visible,a:focus-visible{outline:3px solid #126bcb;outline-offset:4px}
+.showcase button[aria-current="step"],.showcase button:hover{color:#00665e;border-bottom-color:currentColor}
+.showcase button time{font-variant-numeric:tabular-nums;font-size:.85em;opacity:.85}
+.steps{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-start;margin:0 0 13px}
+@media(max-width:690px){.steps{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}.steps button{justify-content:center}.showcase{padding:28px 0}.showcase .downloads{font-size:14px}.showcase img{max-width:440px;margin:auto}.downloads>span{gap:9px 16px}header nav{column-gap:16px}}
+
+.steps[hidden]{display:none}
+#summary{margin-top:14px;color:#49656f;font-size:14px}#summary summary{cursor:pointer;width:max-content}
 </style>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#00665e"/><path d="M9 29 18 11 30 25" fill="none" stroke="white" stroke-linecap="round" stroke-width="3"/><circle cx="9" cy="29" r="4" fill="#beed87"/><circle cx="18" cy="11" r="4" fill="white"/><circle cx="30" cy="25" r="4" fill="#beed87"/></svg>Mobility Fusion</div>
-<nav><a href="./demo/">十城演示</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/README_en.md" lang="en">English</a><a href="https://github.com/YeCao02/Mobility-fusion-open">GitHub ↗</a></nav></header>
+<nav><a href="#architecture">算法架构</a><a href="#animation">还原动画</a><a href="./demo/">十城演示</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/README_en.md" lang="en">English</a><a href="https://github.com/YeCao02/Mobility-fusion-open">GitHub ↗</a></nav></header>
 <main>
 <div class="hero"><div><small>V13.3 H　/　多源轨迹重建</small>
 <h1>从定位上报<br>读懂一天的移动</h1>
@@ -46,11 +65,49 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 </div>
 <a class="preview" href="./demo/?city=gz&amp;sample=GZ-211"><img src="./assets/figures/daily-h3.png?v=133h3" width="1480" height="1180" alt="打开广州样本 GZ-211，查看四类原报、五次到访、四个途经点和两条 OD"></a></div>
 <dl><div><dt>城市 · 每城 500 个设备日</dt><dd>10</dd></div><div><dt>到访节点</dt><dd>23,024</dd></div><div><dt>空间 OD</dt><dd>10,812</dd></div><div><dt>途经点</dt><dd>4,245</dd></div></dl>
+<section class="showcase" id="architecture" aria-labelledby="archTitle">
+<h2 id="archTitle">轨迹还原与本地计算</h2>
+<p>V13.3 H 将四类定位上报还原成日内活动链。V1.5 分片计算并压缩保存结果，读取器 V1.5.1 按设备和日期关联原报。</p>
+<a href="./assets/figures/mobility-fusion-133h.svg" aria-label="打开横版架构图">
+<picture><source media="(max-width:690px)" srcset="./assets/figures/mobility-fusion-133h-mobile.svg"><img src="./assets/figures/mobility-fusion-133h.svg" alt="四源上报按 H3-10 编码，识别到访和途经点，再连接相邻到访，分别标注活动与计时证据。本地按分片并行处理，压缩存储并按需读取。"></picture></a>
+<div class="downloads"><span><a href="./assets/figures/mobility-fusion-133h.svg" download>下载 SVG 矢量图</a><a href="./assets/figures/mobility-fusion-133h.png" download>高清 PNG</a><a href="./assets/media/Mobility-Fusion-133H.pptx" download>16∶9 演示页 PPTX</a></span><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">查看重建方法 ↗</a></div>
+</section>
+<section class="showcase" id="animation" aria-labelledby="motionTitle">
+<h2 id="motionTitle">131 条上报如何还原出 5 次到访？</h2>
+<p>用 30 秒看广州 GZ-211 的一天。动画会放大第 4 次到访，展示分散在 4 个格子里的 24 条上报如何归入一次长停。</p>
+<div class="steps" role="group" aria-label="从指定步骤播放" hidden>
+<button type="button" data-start="0" aria-current="step"><time>00:00</time>四源上报</button>
+<button type="button" data-start="7.9"><time>00:08</time>停留聚合</button>
+<button type="button" data-start="14.95"><time>00:15</time>到访排序</button>
+<button type="button" data-start="20.95"><time>00:21</time>空间 OD</button>
+</div>
+<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-steps.webp" aria-label="广州 GZ-211 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
+<source src="./assets/media/demo-steps.mp4" type="video/mp4">
+<a href="./assets/media/demo-steps.gif">观看循环 GIF</a></video>
+<div class="downloads"><span><a href="./assets/media/demo-steps.mp4" download>下载 MP4（1080p）</a><a href="./assets/media/demo-steps.gif" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-211">在交互地图中查看这一天 →</a></div>
+<details id="summary"><summary>动画文字说明</summary><p>四类上报共 131 条。过滤 17 条后，110 条归入 5 次到访，4 条归入途经点。19:04 至 20:11 的第 4 次到访包含 24 条上报。第 1、3、5 次到访位于同一格。按时间连接得到 4 段，前两段构成空间 OD，后两段为近距连接。线段按观测顺序绘制，无法据此确定实际行进路线。</p></details>
+</section>
 <section>
 <div><h2>一段出行经过哪些站？</h2><p><a href="./demo/?city=gz&amp;sample=GZ-089">广州 GZ-089</a> 的第 1 段移动中，依次出现西塱、文化公园、华林寺、陈家祠和彩虹桥五个地铁站。点击移动 1 → 2 查看原始站序。</p></div>
 <div><h2>上报之间的空白意味着什么？</h2><p>在 <a href="./demo/?city=sh&amp;sample=SH-131">上海 SH-131</a> 的日内时间轴上，对照会话覆盖和离散刻度。时间按分钟显示，灰色区间表示缺少足够的在场或移动证据。</p></div>
 </section>
 </main>
 <footer><span>大湾区 2024-12-24　·　上海 2026-05-01 至 05-14</span><nav><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">重建方法</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-h.md">抽样与字段</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></nav></footer>
+<script>
+const video=document.querySelector('#motion'), steps=document.querySelector('.steps'), buttons=[...steps.querySelectorAll('button')];
+steps.hidden=false;
+buttons.forEach(b=>b.addEventListener('click',()=>{
+  const t=Number(b.dataset.start);
+  if(video.readyState>=1)video.currentTime=t;
+  else video.addEventListener('loadedmetadata',()=>{video.currentTime=t},{once:true});
+  video.play().catch(()=>{});
+}));
+function markStep(){
+  const index=[7.6,14.6,20.6].filter(t=>video.currentTime>=t).length;
+  buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+}
+video.addEventListener('timeupdate',markStep);
+video.addEventListener('seeked',markStep);
+</script>
 </body>
 </html>
