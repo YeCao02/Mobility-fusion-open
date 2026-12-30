@@ -10,11 +10,11 @@ The **V13.3 H** viewer shows how scene reports, Wi-Fi connections, stable Wi-Fi 
 
 [![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 52-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=52s) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=52s)
+[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 23-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=23s) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=23s)
 
 [Overview A](assets/figures/mobility-fusion-133h-a.svg) and [Detailed diagram B](assets/figures/mobility-fusion-133h-b.svg) are both available as PowerPoint slides on the [project page](https://yecao02.github.io/Mobility-fusion-open/#architecture).
 
-The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Its 366 reports yield three visits and two movements. At 00:26, a single H3 cell at the shopping centre gathers one GPS fix, 14 Wi-Fi connection records, 235 stable Wi-Fi reports and two named scene reports. At 00:40, the map clears and draws the return leg on its own.
+The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Each direction takes three seconds to draw. The shopping centre’s H3 cell shows 235 stable Wi-Fi reports as one group. The [daily summary](assets/figures/gz262-day.png) at 00:16 shows three long stays and two trips with 27 waypoints, including 24 metro reports and three GPS fixes.
 
 ## From reports to a daily journey
 
