@@ -2,17 +2,19 @@
 
 [中文](README.md) · [Project page](https://yecao02.github.io/Mobility-fusion-open/) · **[Explore ten cities →](https://yecao02.github.io/Mobility-fusion-open/demo/)**
 
-The **V13.3 H** viewer uses the **V1.5.1** reader to show how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
+The **V13.3 H** viewer shows how scene reports, Wi-Fi connections, stable Wi-Fi sessions and periodic GPS fixes contribute to visits, movements and waypoints. The interactive interface is in Chinese.
 
 [![An individual day in Guangzhou with visits, ordered waypoints and a linked four-source timeline](assets/figures/daily-h3.png)](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-211)
 
 ## Reconstruction and local processing
 
-[![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
+[![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[Vector diagram](assets/figures/mobility-fusion-133h.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H.pptx) · [Watch the 30-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-steps.gif)
+[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 40-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif)
 
-The animation follows sample GZ-211. Its fourth visit groups 24 reports from four H3 cells. The five visits form four consecutive links, two of which qualify as spatial OD.
+[Overview A](assets/figures/mobility-fusion-133h-a.svg) and [Detailed diagram B](assets/figures/mobility-fusion-133h-b.svg) are both available as PowerPoint slides on the [project page](https://yecao02.github.io/Mobility-fusion-open/#architecture).
+
+The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Its 366 reports yield three visits and two movements with 27 waypoints. Select the second visit to inspect 14 GPS fixes across three H3 cells, 249 Wi-Fi reports and two scene reports that name the same shopping centre. The timeline retains 18 minutes of unknown time within the visit window.
 
 ## From reports to a daily journey
 

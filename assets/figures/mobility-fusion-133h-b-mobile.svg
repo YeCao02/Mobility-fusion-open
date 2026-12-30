@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="2620" viewBox="0 0 540 2620" role="img" aria-label="多源定位融合、轨迹还原与本地计算" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="540" height="2620" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1"/>
+<g transform="translate(-1 -170) scale(1.106)">
+<rect x="10" y="160" width="471" height="636" fill="#FFFFFF" rx="12" stroke="#235C9E" stroke-width="2"/>
+<path d="M10 227 v-55 q0 -12 12 -12 h447 q12 0 12 12 v55 Z" fill="#235C9E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<text x="245.5" y="205" text-anchor="middle" font-size="31" font-weight="700" fill="#FFFFFF">Ⅰ  多源输入与统一编码</text>
+<rect x="29" y="247" width="433" height="288" fill="#F7FAFE" rx="10" stroke="#a3c3df" stroke-width="1.6"/>
+<text x="245" y="291" text-anchor="middle" font-size="29" font-weight="700" fill="#235C9E">四类互补观测</text>
+<circle cx="62" cy="333" r="10" fill="#315dde" stroke="none" stroke-width="1"/>
+<text x="85" y="342" text-anchor="start" font-size="23" font-weight="700" fill="#315dde">Timing</text>
+<text x="440" y="342" text-anchor="end" font-size="23" font-weight="400" fill="#123748">GPS 位置与时刻</text>
+<circle cx="62" cy="386" r="10" fill="#de701d" stroke="none" stroke-width="1"/>
+<text x="85" y="395" text-anchor="start" font-size="23" font-weight="700" fill="#de701d">WiFiConnect</text>
+<text x="440" y="395" text-anchor="end" font-size="23" font-weight="400" fill="#123748">网络连接起止</text>
+<circle cx="62" cy="439" r="10" fill="#18868d" stroke="none" stroke-width="1"/>
+<text x="85" y="448" text-anchor="start" font-size="23" font-weight="700" fill="#18868d">WiFiStable</text>
+<text x="440" y="448" text-anchor="end" font-size="23" font-weight="400" fill="#123748">稳定会话覆盖</text>
+<circle cx="62" cy="492" r="10" fill="#a5358e" stroke="none" stroke-width="1"/>
+<text x="85" y="501" text-anchor="start" font-size="23" font-weight="700" fill="#a5358e">SceneReco</text>
+<text x="440" y="501" text-anchor="end" font-size="23" font-weight="400" fill="#123748">场所名称与站点</text>
+<rect x="29" y="552" width="433" height="224" fill="#edf5fc" rx="10" stroke="#88afd6" stroke-width="1.6"/>
+<text x="245" y="594" text-anchor="middle" font-size="29" font-weight="700" fill="#235C9E">时空基准</text>
+<circle cx="63" cy="637" r="4.5" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="84" y="645" text-anchor="start" font-size="24" font-weight="400" fill="#123748">逐设备按时间稳定排序</text>
+<circle cx="63" cy="686" r="4.5" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="84" y="694" text-anchor="start" font-size="24" font-weight="400" fill="#123748">区分瞬时起报与会话起止</text>
+<circle cx="63" cy="735" r="4.5" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="84" y="743" text-anchor="start" font-size="24" font-weight="400" fill="#123748">统一 H3-10，粗格取父格</text>
+</g>
+<rect x="10" y="726" width="520" height="67" fill="#BF5D22" rx="10" stroke="none" stroke-width="1"/>
+<text x="270" y="770" text-anchor="middle" font-size="30" font-weight="700" fill="#FFFFFF">Ⅱ  轨迹还原引擎   V13.3 H</text>
+<g transform="translate(11 807) scale(1.284) translate(-523 -247)"><rect x="523" y="247" width="403" height="197" fill="#f8f5fb" rx="10" stroke="#bca7d4" stroke-width="1.7"/>
+<circle cx="561" cy="287" r="22" fill="#714596" stroke="none" stroke-width="1"/>
+<text x="561" y="296" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">1</text>
+<text x="599" y="297" text-anchor="start" font-size="27" font-weight="700" fill="#714596">异常检测与会话校正</text>
+<circle cx="558" cy="336" r="3.8" fill="#714596" stroke="none" stroke-width="1"/>
+<text x="578" y="344" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">识别定位跳变与异常热点</text>
+<circle cx="558" cy="375" r="3.8" fill="#714596" stroke="none" stroke-width="1"/>
+<text x="578" y="383" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">核查 GPS 与 Wi-Fi 冲突</text>
+<circle cx="558" cy="414" r="3.8" fill="#714596" stroke="none" stroke-width="1"/>
+<text x="578" y="422" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">裁切会话拖尾，复核触发点</text>
+</g>
+<g transform="translate(11 1072) scale(1.284) translate(-944 -247)"><rect x="944" y="247" width="403" height="197" fill="#f2f7fd" rx="10" stroke="#8fb6dc" stroke-width="1.7"/>
+<circle cx="982" cy="287" r="22" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="982" y="296" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">2</text>
+<text x="1020" y="297" text-anchor="start" font-size="27" font-weight="700" fill="#235C9E">路径一致性筛选</text>
+<circle cx="979" cy="336" r="3.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="999" y="344" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">按时间顺序构建候选路径</text>
+<circle cx="979" cy="375" r="3.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="999" y="383" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">用速度约束筛除不可达连接</text>
+<circle cx="979" cy="414" r="3.8" fill="#235C9E" stroke="none" stroke-width="1"/>
+<text x="999" y="422" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">动态规划选择高权重路径</text>
+</g>
+<g transform="translate(11 1337) scale(1.284) translate(-523 -460)"><rect x="523" y="460" width="403" height="197" fill="#eff8f7" rx="10" stroke="#8BBFB9" stroke-width="1.7"/>
+<circle cx="561" cy="500" r="22" fill="#17796F" stroke="none" stroke-width="1"/>
+<text x="561" y="509" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">3</text>
+<text x="599" y="510" text-anchor="start" font-size="27" font-weight="700" fill="#17796F">停驻点提取与聚合</text>
+<circle cx="558" cy="549" r="3.8" fill="#17796F" stroke="none" stroke-width="1"/>
+<text x="578" y="557" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">按时间间隔与距离聚合上报</text>
+<circle cx="558" cy="588" r="3.8" fill="#17796F" stroke="none" stroke-width="1"/>
+<text x="578" y="596" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">合并连续同地到访，分长短停</text>
+<circle cx="558" cy="627" r="3.8" fill="#17796F" stroke="none" stroke-width="1"/>
+<text x="578" y="635" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">在到访上标记日首与日末</text>
+</g>
+<g transform="translate(11 1602) scale(1.284) translate(-944 -460)"><rect x="944" y="460" width="403" height="197" fill="#f4f9f1" rx="10" stroke="#a3c597" stroke-width="1.7"/>
+<circle cx="982" cy="500" r="22" fill="#367543" stroke="none" stroke-width="1"/>
+<text x="982" y="509" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">4</text>
+<text x="1020" y="510" text-anchor="start" font-size="27" font-weight="700" fill="#367543">场景语义与沿途站序</text>
+<circle cx="979" cy="549" r="3.8" fill="#367543" stroke="none" stroke-width="1"/>
+<text x="999" y="557" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">关联场所名称与停留节点</text>
+<circle cx="979" cy="588" r="3.8" fill="#367543" stroke="none" stroke-width="1"/>
+<text x="999" y="596" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">保留地铁站序和枢纽双标签</text>
+<circle cx="979" cy="627" r="3.8" fill="#367543" stroke="none" stroke-width="1"/>
+<text x="999" y="635" text-anchor="start" font-size="23" font-weight="400" fill="#16384A">将途经点关联到移动段</text>
+</g>
+<rect x="10" y="1867" width="520" height="92" fill="#fff5ea" rx="9" stroke="#ECBF8D" stroke-width="2"/>
+<text x="270" y="1905" text-anchor="middle" font-size="26" font-weight="700" fill="#a44917">到访 Visit → 相邻连接 → 空间 OD</text>
+<text x="270" y="1941" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">分别记录活动证据与时间缺口</text>
+<g transform="translate(-1379 1816)">
+<rect x="1389" y="160" width="521" height="636" fill="#FFFFFF" rx="12" stroke="#367543" stroke-width="2"/>
+<path d="M1389 227 v-55 q0 -12 12 -12 h497 q12 0 12 12 v55 Z" fill="#367543" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1649.5" y="205" text-anchor="middle" font-size="31" font-weight="700" fill="#FFFFFF">Ⅲ  本地计算模块   V1.5</text>
+<rect x="1408" y="247" width="483" height="165" fill="#F6FAF4" rx="10" stroke="#9abc9b" stroke-width="1.55"/>
+<text x="1649" y="293" text-anchor="middle" font-size="28" font-weight="700" fill="#367543">分片并行计算</text>
+<path d="M1434 312 H1865" fill="none" stroke="#c3d8bf" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1649" y="351" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">按设备分片，控制并发与内存</text>
+<text x="1649" y="390" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">支持断点续算与分片校验</text>
+<rect x="1408" y="429" width="483" height="165" fill="#edf6eb" rx="10" stroke="#9abc9b" stroke-width="1.55"/>
+<text x="1649" y="475" text-anchor="middle" font-size="28" font-weight="700" fill="#367543">列式压缩与原报索引</text>
+<path d="M1434 494 H1865" fill="none" stroke="#c3d8bf" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1649" y="533" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">Parquet 列式存储与 Zstd 压缩</text>
+<text x="1649" y="572" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">位图记录归属，稀疏编码差异</text>
+<rect x="1408" y="611" width="483" height="165" fill="#F6FAF4" rx="10" stroke="#9abc9b" stroke-width="1.55"/>
+<text x="1649" y="657" text-anchor="middle" font-size="28" font-weight="700" fill="#367543">轨迹查询与按需回读</text>
+<path d="M1434 676 H1865" fill="none" stroke="#c3d8bf" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1649" y="715" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">行组裁剪与按列读取</text>
+<text x="1649" y="754" text-anchor="middle" font-size="24" font-weight="400" fill="#123748">按设备与日期回查轨迹和原报</text>
+</g>
+</svg>
