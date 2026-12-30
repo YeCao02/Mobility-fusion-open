@@ -52,6 +52,8 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 
 .steps[hidden]{display:none}
 #summary{margin-top:14px;color:#49656f;font-size:14px}#summary summary{cursor:pointer;width:max-content}
+.arch-head,.switch{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}.arch-head{justify-content:space-between}.switch{border-radius:10px;background:#edf3f4;padding:4px;gap:2px;font-size:15px}.switch[hidden]{display:none}.switch button{padding:7px 14px;border:0;border-radius:7px;font-weight:600}.switch button[aria-pressed=true]{background:#00665e;color:white}.switch button:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:470px){.switch{font-size:14px}.switch button{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -66,26 +68,34 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 <a class="preview" href="./demo/?city=gz&amp;sample=GZ-211"><img src="./assets/figures/daily-h3.png?v=133h3" width="1480" height="1180" alt="打开广州样本 GZ-211，查看四类原报、五次到访、四个途经点和两条 OD"></a></div>
 <dl><div><dt>城市 · 每城 500 个设备日</dt><dd>10</dd></div><div><dt>到访节点</dt><dd>23,024</dd></div><div><dt>空间 OD</dt><dd>10,812</dd></div><div><dt>途经点</dt><dd>4,245</dd></div></dl>
 <section class="showcase" id="architecture" aria-labelledby="archTitle">
-<h2 id="archTitle">轨迹还原与本地计算</h2>
-<p>V13.3 H 将四类定位上报还原成日内活动链。V1.5 分片计算并压缩保存结果，读取器 V1.5.1 按设备和日期关联原报。</p>
-<a href="./assets/figures/mobility-fusion-133h.svg" aria-label="打开横版架构图">
-<picture><source media="(max-width:690px)" srcset="./assets/figures/mobility-fusion-133h-mobile.svg"><img src="./assets/figures/mobility-fusion-133h.svg" alt="四源上报按 H3-10 编码，识别到访和途经点，再连接相邻到访，分别标注活动与计时证据。本地按分片并行处理，压缩存储并按需读取。"></picture></a>
-<div class="downloads"><span><a href="./assets/figures/mobility-fusion-133h.svg" download>下载 SVG 矢量图</a><a href="./assets/figures/mobility-fusion-133h.png" download>高清 PNG</a><a href="./assets/media/Mobility-Fusion-133H.pptx" download>16∶9 演示页 PPTX</a></span><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">查看重建方法 ↗</a></div>
+<div class="arch-head"><h2 id="archTitle">轨迹还原与本地计算</h2>
+<div class="switch" role="group" aria-label="选择架构图" hidden><button type="button" aria-controls="versionB" aria-pressed="true">方案 B · 详细</button><button type="button" aria-controls="versionA" aria-pressed="false">方案 A · 简明</button></div></div>
+<p>V13.3 H 将 GPS、Wi-Fi 和场景上报还原为到访与移动。V1.5 并行处理分片，压缩结果并按需回查原报。</p>
+<div id="versionB">
+<a href="./assets/figures/mobility-fusion-133h-b.svg" aria-label="打开方案 B 横版大图">
+<picture><source media="(max-width:690px)" srcset="./assets/figures/mobility-fusion-133h-b-mobile.svg"><img src="./assets/figures/mobility-fusion-133h-b.svg" alt="多源时空观测经异常检测、路径筛选、停驻点提取与站序识别形成到访和 OD。本地分片并行计算，列式压缩存储，按设备与日期查询。"></picture></a>
+<div class="downloads"><span><a href="./assets/figures/mobility-fusion-133h-b.svg" download>方案 B · SVG 矢量图</a><a href="./assets/figures/mobility-fusion-133h-b.png" download>高清 PNG</a><a href="./assets/media/Mobility-Fusion-133H-B.pptx" download>16∶9 演示页 PPTX</a></span><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">查看重建方法 ↗</a></div>
+</div>
+<div id="versionA">
+<a href="./assets/figures/mobility-fusion-133h-a.svg" aria-label="打开方案 A 横版大图">
+<picture><source media="(max-width:690px)" srcset="./assets/figures/mobility-fusion-133h-mobile.svg"><img src="./assets/figures/mobility-fusion-133h-a.svg" alt="四源上报按 H3-10 编码，识别到访与途经点，再按时间连接。右侧显示本地并行计算、压缩存储和按需读取。"></picture></a>
+<div class="downloads"><span><a href="./assets/figures/mobility-fusion-133h-a.svg" download>方案 A · SVG 矢量图</a><a href="./assets/figures/mobility-fusion-133h-a.png" download>高清 PNG</a><a href="./assets/media/Mobility-Fusion-133H-A.pptx" download>16∶9 演示页 PPTX</a></span><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">查看重建方法 ↗</a></div>
+</div>
 </section>
 <section class="showcase" id="animation" aria-labelledby="motionTitle">
-<h2 id="motionTitle">131 条上报如何还原出 5 次到访？</h2>
-<p>用 30 秒看广州 GZ-211 的一天。动画会放大第 4 次到访，展示分散在 4 个格子里的 24 条上报如何归入一次长停。</p>
+<h2 id="motionTitle">广州一日往返，366 条上报如何串成轨迹？</h2>
+<p>用 40 秒跟随广州样本 GZ-262，从彩虹桥沿地铁站序到珠江新城。放大广州高德置地冬广场，看看 14 条 GPS、249 条 Wi-Fi 和 2 条场景上报怎样共同支持一次长停。</p>
 <div class="steps" role="group" aria-label="从指定步骤播放" hidden>
 <button type="button" data-start="0" aria-current="step"><time>00:00</time>四源上报</button>
-<button type="button" data-start="7.9"><time>00:08</time>停留聚合</button>
-<button type="button" data-start="14.95"><time>00:15</time>到访排序</button>
-<button type="button" data-start="20.95"><time>00:21</time>空间 OD</button>
+<button type="button" data-start="8.25"><time>00:08</time>站序还原</button>
+<button type="button" data-start="18.25"><time>00:18</time>停驻识别</button>
+<button type="button" data-start="30.25"><time>00:30</time>日内轨迹</button>
 </div>
-<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-steps.webp" aria-label="广州 GZ-211 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
-<source src="./assets/media/demo-steps.mp4" type="video/mp4">
-<a href="./assets/media/demo-steps.gif">观看循环 GIF</a></video>
-<div class="downloads"><span><a href="./assets/media/demo-steps.mp4" download>下载 MP4（1080p）</a><a href="./assets/media/demo-steps.gif" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-211">在交互地图中查看这一天 →</a></div>
-<details id="summary"><summary>动画文字说明</summary><p>四类上报共 131 条。过滤 17 条后，110 条归入 5 次到访，4 条归入途经点。19:04 至 20:11 的第 4 次到访包含 24 条上报。第 1、3、5 次到访位于同一格。按时间连接得到 4 段，前两段构成空间 OD，后两段为近距连接。线段按观测顺序绘制，无法据此确定实际行进路线。</p></details>
+<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-gz262.webp" aria-label="广州 GZ-262 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
+<source src="./assets/media/demo-gz262.mp4" type="video/mp4">
+<a href="./assets/media/demo-gz262.gif">观看循环 GIF</a></video>
+<div class="downloads"><span><a href="./assets/media/demo-gz262.mp4" download>下载 MP4（1080p）</a><a href="./assets/media/demo-gz262.gif" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-262">在交互地图中查看这一天 →</a></div>
+<details id="summary"><summary>动画文字说明</summary><p>366 条原报中，334 条归入 3 次到访，27 条作为两段移动的途经点，5 条被过滤。去程先后出现彩虹桥、西村、广州火车站等场景。09:01 与 19:00 的场景上报给出同一广场名称。第 2 次到访跨越 3 个 H3-10 格，09:01 至 19:05 的时间窗里有 9 小时 46 分钟的会话覆盖，另有 18 分钟未知。日首与日末落在同一格。连线按公开途经顺序绘制，仅示意移动方向。</p></details>
 </section>
 <section>
 <div><h2>一段出行经过哪些站？</h2><p><a href="./demo/?city=gz&amp;sample=GZ-089">广州 GZ-089</a> 的第 1 段移动中，依次出现西塱、文化公园、华林寺、陈家祠和彩虹桥五个地铁站。点击移动 1 → 2 查看原始站序。</p></div>
@@ -94,6 +104,17 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 </main>
 <footer><span>大湾区 2024-12-24　·　上海 2026-05-01 至 05-14</span><nav><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/pipeline-overview.md">重建方法</a><a href="https://github.com/YeCao02/Mobility-fusion-open/blob/main/docs/demo-h.md">抽样与字段</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></nav></footer>
 <script>
+const versionSwitch=document.querySelector('.switch');
+const choices=[...versionSwitch.querySelectorAll('button')];
+function selectDiagram(choice){
+  choices.forEach(button=>{
+    button.setAttribute('aria-pressed',String(button===choice));
+    document.getElementById(button.getAttribute('aria-controls')).hidden=button!==choice;
+  });
+}
+choices.forEach(button=>button.addEventListener('click',()=>selectDiagram(button)));
+selectDiagram(choices[0]);
+versionSwitch.hidden=false;
 const video=document.querySelector('#motion'), steps=document.querySelector('.steps'), buttons=[...steps.querySelectorAll('button')];
 steps.hidden=false;
 buttons.forEach(b=>b.addEventListener('click',()=>{
@@ -103,7 +124,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>{
   video.play().catch(()=>{});
 }));
 function markStep(){
-  const index=[7.6,14.6,20.6].filter(t=>video.currentTime>=t).length;
+  const index=[8,18,30].filter(t=>video.currentTime>=t).length;
   buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
 }
 video.addEventListener('timeupdate',markStep);
