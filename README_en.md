@@ -10,11 +10,11 @@ The **V13.3 H** viewer shows how scene reports, Wi-Fi connections, stable Wi-Fi 
 
 [![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 40-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif)
+[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 52-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=52s) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=52s)
 
 [Overview A](assets/figures/mobility-fusion-133h-a.svg) and [Detailed diagram B](assets/figures/mobility-fusion-133h-b.svg) are both available as PowerPoint slides on the [project page](https://yecao02.github.io/Mobility-fusion-open/#architecture).
 
-The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Its 366 reports yield three visits and two movements with 27 waypoints. Select the second visit to inspect 14 GPS fixes across three H3 cells, 249 Wi-Fi reports and two scene reports that name the same shopping centre. The timeline retains 18 minutes of unknown time within the visit window.
+The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Its 366 reports yield three visits and two movements. At 00:26, a single H3 cell at the shopping centre gathers one GPS fix, 14 Wi-Fi connection records, 235 stable Wi-Fi reports and two named scene reports. At 00:40, the map clears and draws the return leg on its own.
 
 ## From reports to a daily journey
 

@@ -10,11 +10,11 @@
 
 [![V13.3 H 还原四源轨迹，V1.5 分片计算与压缩存储与按需读取](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 40 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif)
+[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 52 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=52s) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=52s)
 
 [方案 A · 简明图](assets/figures/mobility-fusion-133h-a.svg) 与 [方案 B · 详细图](assets/figures/mobility-fusion-133h-b.svg) 都可以在[项目首页](https://yecao02.github.io/Mobility-fusion-open/#architecture)下载为演示页。
 
-动画选用[广州 GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262)。366 条上报还原出 3 次到访和 2 段移动。第 2 次到访中，14 条 GPS 落在 3 个格内，249 条 Wi-Fi 上报提供连接与会话信息，两次场景识别给出同一名称“广州高德置地冬广场”。可在地图上点选到访 2 核对。
+动画选用[广州 GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262)。366 条上报还原出 3 次到访和 2 段移动。第 26 秒放大广州高德置地冬广场所在的一个 H3-10 格，依次汇集 1 条 GPS、14 条 Wi-Fi 连接、235 条稳定 Wi-Fi 和 2 条场景上报。第 40 秒清空去程图层，单独绘制返程。
 
 ## 从原报到一天的活动链
 

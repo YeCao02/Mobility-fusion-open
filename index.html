@@ -45,7 +45,8 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 .downloads>span{display:flex;gap:8px 24px;flex-wrap:wrap}
 .showcase button{font:inherit;color:#26454d;background:transparent;cursor:pointer;border:0;padding:8px 1px;display:flex;align-items:center;gap:7px;border-bottom:2px solid transparent}
 .showcase button:focus-visible,a:focus-visible{outline:3px solid #126bcb;outline-offset:4px}
-.showcase button[aria-current="step"],.showcase button:hover{color:#00665e;border-bottom-color:currentColor}
+.steps button[aria-current="step"]{color:#00665e;border-bottom-color:currentColor;font-weight:650}
+.steps button:hover{color:#00665e;background:#e7f3ef;border-radius:5px 5px 0 0}
 .showcase button time{font-variant-numeric:tabular-nums;font-size:.85em;opacity:.85}
 .steps{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-start;margin:0 0 13px}
 @media(max-width:690px){.steps{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}.steps button{justify-content:center}.showcase{padding:28px 0}.showcase .downloads{font-size:14px}.showcase img{max-width:440px;margin:auto}.downloads>span{gap:9px 16px}header nav{column-gap:16px}}
@@ -84,18 +85,19 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 </section>
 <section class="showcase" id="animation" aria-labelledby="motionTitle">
 <h2 id="motionTitle">广州一日往返，366 条上报如何串成轨迹？</h2>
-<p>用 40 秒跟随广州样本 GZ-262，从彩虹桥沿地铁站序到珠江新城。放大广州高德置地冬广场，看看 14 条 GPS、249 条 Wi-Fi 和 2 条场景上报怎样共同支持一次长停。</p>
+<p>广州 GZ-262 的 52 秒演示。先看两次报站如何帮助排除远点，再看广场所在的一个 H3-10 格怎样汇集四类上报。去程和返程分别播放。</p>
 <div class="steps" role="group" aria-label="从指定步骤播放" hidden>
-<button type="button" data-start="0" aria-current="step"><time>00:00</time>四源上报</button>
-<button type="button" data-start="8.25"><time>00:08</time>站序还原</button>
-<button type="button" data-start="18.25"><time>00:18</time>停驻识别</button>
-<button type="button" data-start="30.25"><time>00:30</time>日内轨迹</button>
+<button type="button" data-start="0" aria-current="step"><time>00:00</time>四类原报</button>
+<button type="button" data-start="6.3"><time>00:06</time>排除远点</button>
+<button type="button" data-start="16.3"><time>00:16</time>去程站序</button>
+<button type="button" data-start="26.3"><time>00:26</time>同格汇集</button>
+<button type="button" data-start="40.3"><time>00:40</time>返程站序</button>
 </div>
-<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-gz262.webp" aria-label="广州 GZ-262 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
-<source src="./assets/media/demo-gz262.mp4" type="video/mp4">
-<a href="./assets/media/demo-gz262.gif">观看循环 GIF</a></video>
-<div class="downloads"><span><a href="./assets/media/demo-gz262.mp4" download>下载 MP4（1080p）</a><a href="./assets/media/demo-gz262.gif" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-262">在交互地图中查看这一天 →</a></div>
-<details id="summary"><summary>动画文字说明</summary><p>366 条原报中，334 条归入 3 次到访，27 条作为两段移动的途经点，5 条被过滤。去程先后出现彩虹桥、西村、广州火车站等场景。09:01 与 19:00 的场景上报给出同一广场名称。第 2 次到访跨越 3 个 H3-10 格，09:01 至 19:05 的时间窗里有 9 小时 46 分钟的会话覆盖，另有 18 分钟未知。日首与日末落在同一格。连线按公开途经顺序绘制，仅示意移动方向。</p></details>
+<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-gz262.webp?v=52s" aria-label="广州 GZ-262 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
+<source src="./assets/media/demo-gz262.mp4?v=52s" type="video/mp4">
+<a href="./assets/media/demo-gz262.gif?v=52s">观看循环 GIF</a></video>
+<div class="downloads"><span><a href="./assets/media/demo-gz262.mp4?v=52s" download>下载 MP4（1080p）</a><a href="./assets/media/demo-gz262.gif?v=52s" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-262">在交互地图中查看这一天 →</a></div>
+<details id="summary"><summary>动画文字说明</summary><p>08:25 西村站与 08:32 广州火车站的格心相距约 1.5 公里。若采信 08:30 的一条异地稳定 Wi-Fi，设备须在 5 分钟内移动约 125 公里，再在 2 分钟内移动约 124 公里。这条记录已被排除。红色虚线仅表示这一假设。</p><p>广州高德置地冬广场所在的 H3-10 格有 252 条上报。点阵按数量排列，位置以格心为准。09:01 和 19:00 的两条场景记录给出同一场所名称。第 2 次到访共有 265 条上报，本段只演示其中落在这个格内的记录。</p><p>去程从 08:16 到 09:01，保留 14 个途经点。返程从 19:05 到 19:53，单独绘制 13 个途经点。地图连线表示观测顺序和方向。</p></details>
 </section>
 <section>
 <div><h2>一段出行经过哪些站？</h2><p><a href="./demo/?city=gz&amp;sample=GZ-089">广州 GZ-089</a> 的第 1 段移动中，依次出现西塱、文化公园、华林寺、陈家祠和彩虹桥五个地铁站。点击移动 1 → 2 查看原始站序。</p></div>
@@ -124,7 +126,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>{
   video.play().catch(()=>{});
 }));
 function markStep(){
-  const index=[8,18,30].filter(t=>video.currentTime>=t).length;
+  const index=[6,16,26,40].filter(t=>video.currentTime>=t).length;
   buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
 }
 video.addEventListener('timeupdate',markStep);
