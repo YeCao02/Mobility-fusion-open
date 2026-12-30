@@ -10,7 +10,7 @@
 
 [![V13.3 H 还原四源轨迹，V1.5 分片计算与压缩存储与按需读取](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 23 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap5) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap5)
+[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 23 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap6) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap6)
 
 [方案 A · 简明图](assets/figures/mobility-fusion-133h-a.svg) 与 [方案 B · 详细图](assets/figures/mobility-fusion-133h-b.svg) 都可以在[项目首页](https://yecao02.github.io/Mobility-fusion-open/#architecture)下载为演示页。
 
