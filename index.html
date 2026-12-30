@@ -85,19 +85,20 @@ footer{border-top:1px solid #d7e4e2;color:#57727c}
 </section>
 <section class="showcase" id="animation" aria-labelledby="motionTitle">
 <h2 id="motionTitle">广州一日往返，366 条上报如何串成轨迹？</h2>
-<p>广州 GZ-262 的 52 秒演示。先看两次报站如何帮助排除远点，再看广场所在的一个 H3-10 格怎样汇集四类上报。去程和返程分别播放。</p>
+<p>23 秒看广州 GZ-262 的一天。沿地铁站序看一次往返，放大广场所在的 H3-10 格看四类上报如何汇集。第 16 秒起可查看全天轨迹。</p>
 <div class="steps" role="group" aria-label="从指定步骤播放" hidden>
 <button type="button" data-start="0" aria-current="step"><time>00:00</time>四类原报</button>
-<button type="button" data-start="6.3"><time>00:06</time>排除远点</button>
-<button type="button" data-start="16.3"><time>00:16</time>去程站序</button>
-<button type="button" data-start="26.3"><time>00:26</time>同格汇集</button>
-<button type="button" data-start="40.3"><time>00:40</time>返程站序</button>
+<button type="button" data-start="3.15"><time>00:03</time>排除远点</button>
+<button type="button" data-start="6.15"><time>00:06</time>去程站序</button>
+<button type="button" data-start="9.15"><time>00:09</time>同格汇集</button>
+<button type="button" data-start="13.15"><time>00:13</time>返程站序</button>
+<button type="button" data-start="16.15"><time>00:16</time>全天轨迹</button>
 </div>
-<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-gz262.webp?v=52s" aria-label="广州 GZ-262 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
-<source src="./assets/media/demo-gz262.mp4?v=52s" type="video/mp4">
-<a href="./assets/media/demo-gz262.gif?v=52s">观看循环 GIF</a></video>
-<div class="downloads"><span><a href="./assets/media/demo-gz262.mp4?v=52s" download>下载 MP4（1080p）</a><a href="./assets/media/demo-gz262.gif?v=52s" download>下载循环 GIF</a></span><a href="./demo/?city=gz&amp;sample=GZ-262">在交互地图中查看这一天 →</a></div>
-<details id="summary"><summary>动画文字说明</summary><p>08:25 西村站与 08:32 广州火车站的格心相距约 1.5 公里。若采信 08:30 的一条异地稳定 Wi-Fi，设备须在 5 分钟内移动约 125 公里，再在 2 分钟内移动约 124 公里。这条记录已被排除。红色虚线仅表示这一假设。</p><p>广州高德置地冬广场所在的 H3-10 格有 252 条上报。点阵按数量排列，位置以格心为准。09:01 和 19:00 的两条场景记录给出同一场所名称。第 2 次到访共有 265 条上报，本段只演示其中落在这个格内的记录。</p><p>去程从 08:16 到 09:01，保留 14 个途经点。返程从 19:05 到 19:53，单独绘制 13 个途经点。地图连线表示观测顺序和方向。</p></details>
+<video id="motion" width="1920" height="1080" controls muted playsinline preload="none" poster="./assets/media/demo-gz262.webp?v=23s" aria-label="广州 GZ-262 从四类原报到空间 OD 的无声动画" aria-describedby="summary">
+<source src="./assets/media/demo-gz262.mp4?v=23s" type="video/mp4">
+<a href="./assets/media/demo-gz262.gif?v=23s">观看循环 GIF</a></video>
+<div class="downloads"><span><a href="./assets/media/demo-gz262.mp4?v=23s" download>下载 MP4（1080p）</a><a href="./assets/media/demo-gz262.gif?v=23s" download>下载循环 GIF</a><a href="./assets/figures/gz262-day.png" download>全天轨迹 PNG</a></span><a href="./demo/?city=gz&amp;sample=GZ-262">在交互地图中查看这一天 →</a></div>
+<details id="summary"><summary>动画文字说明</summary><p>08:25 的西村站与 08:32 的广州火车站相距约 1.5 公里。若采信 08:30 的一条异地无线记录，7 分钟内就得往返约 249 公里。这条上报已被过滤。</p><p>去程和返程分别按 14 个和 13 个途经点连线，文字只标出部分站名。日间长停位于广州高德置地冬广场。该次到访的 265 条记录中，252 条落在广场所在的同一格内，四种颜色分别表示四类来源。</p><p>全天 366 条原报中，334 条归入 3 次长停。24 条地铁场景上报与 3 条 GPS 构成 27 个途经点，另有 5 条被过滤。设备在日末回到日首所在网格。</p></details>
 </section>
 <section>
 <div><h2>一段出行经过哪些站？</h2><p><a href="./demo/?city=gz&amp;sample=GZ-089">广州 GZ-089</a> 的第 1 段移动中，依次出现西塱、文化公园、华林寺、陈家祠和彩虹桥五个地铁站。点击移动 1 → 2 查看原始站序。</p></div>
@@ -126,7 +127,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>{
   video.play().catch(()=>{});
 }));
 function markStep(){
-  const index=[6,16,26,40].filter(t=>video.currentTime>=t).length;
+  const index=buttons.filter(b=>video.currentTime>=Math.floor(Number(b.dataset.start))).length-1;
   buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
 }
 video.addEventListener('timeupdate',markStep);
