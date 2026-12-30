@@ -10,11 +10,11 @@
 
 [![V13.3 H 还原四源轨迹，V1.5 分片计算与压缩存储与按需读取](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 23 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap4)
+[SVG 矢量图](assets/figures/mobility-fusion-133h-b.svg) · [16∶9 演示页](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · **[观看 23 秒还原动画](https://yecao02.github.io/Mobility-fusion-open/#animation)** · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap5) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap5)
 
 [方案 A · 简明图](assets/figures/mobility-fusion-133h-a.svg) 与 [方案 B · 详细图](assets/figures/mobility-fusion-133h-b.svg) 都可以在[项目首页](https://yecao02.github.io/Mobility-fusion-open/#architecture)下载为演示页。
 
-动画选用[广州 GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262)。去程与返程各用 3 秒串联途经点。广场所在的 H3-10 格中，235 条稳定 Wi-Fi 上报合为一组展示。第 16 秒的[全天轨迹图](assets/figures/gz262-day.png)左侧按时间列出三次长停和两段移动，右侧在广州底图上标出长停、地铁与 GPS 途经点，箭头区分去程和返程。
+动画选用[广州 GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262)。先看四类原报和两次位置冲突，再看地铁站序与广场所在格的 252 条记录。最后 5 秒的[全天轨迹图](assets/figures/gz262-day.png)用橙、青绿、紫分别标出日首、日间长停和日末。细虚线串联途经点，深色实线直连两端停留点。
 
 ## 从原报到一天的活动链
 

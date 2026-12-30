@@ -10,11 +10,11 @@ The **V13.3 H** viewer shows how scene reports, Wi-Fi connections, stable Wi-Fi 
 
 [![V13.3 H trajectory reconstruction and V1.5 local processing, with labels in Chinese](assets/figures/mobility-fusion-133h-b.png)](https://yecao02.github.io/Mobility-fusion-open/#architecture)
 
-[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 23-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap4) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap4)
+[Vector diagram](assets/figures/mobility-fusion-133h-b.svg) · [PowerPoint slide](https://yecao02.github.io/Mobility-fusion-open/assets/media/Mobility-Fusion-133H-B.pptx) · [Watch the 23-second animation](https://yecao02.github.io/Mobility-fusion-open/#animation) · [MP4](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.mp4?v=daymap5) · [GIF](https://yecao02.github.io/Mobility-fusion-open/assets/media/demo-gz262.gif?v=daymap5)
 
 [Overview A](assets/figures/mobility-fusion-133h-a.svg) and [Detailed diagram B](assets/figures/mobility-fusion-133h-b.svg) are both available as PowerPoint slides on the [project page](https://yecao02.github.io/Mobility-fusion-open/#architecture).
 
-The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262). Each direction takes three seconds to draw. The shopping centre’s H3 cell shows 235 stable Wi-Fi reports as one group. The [daily summary](assets/figures/gz262-day.png) at 00:16 pairs a chronological itinerary with a map of the two trips. Numbered markers identify the three long stays. Metro reports and GPS fixes use distinct symbols, and arrows show each direction.
+The animation follows [Guangzhou GZ-262](https://yecao02.github.io/Mobility-fusion-open/demo/?city=gz&sample=GZ-262) from four sources of location reports through two conflicts, the metro journey and 252 reports in the shopping centre’s H3 cell. The [final five seconds](assets/figures/gz262-day.png) pair the itinerary with a map. Orange, teal and purple identify the first, middle and last stays. Thin dashed lines connect waypoints in order. A solid line links the stays directly.
 
 ## From reports to a daily journey
 
